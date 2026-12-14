@@ -440,6 +440,147 @@
       #cursor-glow { display: none !important; }
     }
 
+
+    /* ================= V3: HEADER, ANNOUNCEMENT, PALETTE ================= */
+    .desk-only { display: none; }
+    .mob-only { display: inline-flex; }
+    .sm-only { display: none; }
+    .xxl-only { display: none; }
+    @media (min-width: 640px) { .sm-only { display: inline-flex; } }
+    @media (min-width: 1200px) { .desk-only { display: flex; } .mob-only { display: none; } .mobile-nav { display: none !important; } }
+    @media (min-width: 1536px) { .xxl-only { display: inline-flex; } }
+
+    /* Announcement bar */
+    .announce { position: relative; overflow: hidden; z-index: 41;
+      background: linear-gradient(90deg, #0a0f1e, #141a38 50%, #0a0f1e);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      max-height: 160px; transition: max-height 0.45s cubic-bezier(0.22,1,0.36,1), opacity 0.35s ease, border-color 0.3s ease; }
+    .announce.closed { max-height: 0; opacity: 0; border-color: transparent; }
+    .announce-sheen { position: absolute; inset: 0; pointer-events: none; transform: translateX(-100%);
+      background: linear-gradient(100deg, transparent 30%, rgba(251,191,36,0.10) 45%, rgba(6,182,212,0.13) 55%, transparent 70%);
+      animation: announceSweep 7s ease-in-out infinite; }
+    @keyframes announceSweep { 0%, 30% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+    .live-dot { width: 8px; height: 8px; border-radius: 9999px; background: #34d399; animation: livePulse 1.8s infinite; flex-shrink: 0; }
+    @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,0.7); } 70% { box-shadow: 0 0 0 9px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+    .promo-chip { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 9999px; cursor: pointer;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #fbbf24;
+      background: rgba(251,191,36,0.10); border: 1px dashed rgba(251,191,36,0.55);
+      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), background 0.25s ease, box-shadow 0.25s ease; }
+    .promo-chip:hover { transform: scale(1.07) rotate(-1.5deg); background: rgba(251,191,36,0.2); box-shadow: 0 0 20px rgba(251,191,36,0.3); }
+    .promo-chip:active { transform: scale(0.96); }
+    .announce-link { color: #67e8f9; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; transition: color 0.2s ease; }
+    .announce-link i { transition: transform 0.3s ease; }
+    .announce-link:hover { color: #fff; }
+    .announce-link:hover i { transform: translateX(5px); }
+
+    /* Header */
+    .site-header { position: sticky; top: 0; z-index: 40; background: rgba(7,7,13,0.70);
+      backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      transition: background 0.3s ease, box-shadow 0.3s ease; }
+    .site-header::before { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; opacity: 0.55;
+      background: linear-gradient(90deg, transparent, #fbbf24, #10b981, #06b6d4, #8b5cf6, transparent);
+      background-size: 200% 100%; animation: headerLine 8s linear infinite; }
+    @keyframes headerLine { to { background-position: 200% 0; } }
+    #scroll-progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0%; z-index: 2;
+      background: linear-gradient(90deg, #fbbf24, #10b981, #06b6d4, #8b5cf6);
+      box-shadow: 0 0 12px rgba(251,191,36,0.7); transition: width 0.1s linear; }
+    .header-inner { height: 4.25rem; transition: height 0.35s cubic-bezier(0.22,1,0.36,1); }
+    @media (min-width: 640px) { .header-inner { height: 5rem; } }
+    .site-header.nav-scrolled .header-inner { height: 3.75rem; }
+    .site-header .logo-badge { transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), width 0.35s ease, height 0.35s ease; }
+    .site-header.nav-scrolled .logo-badge { width: 2.5rem; height: 2.5rem; }
+
+    /* Nav shell + sliding pill */
+    .nav-shell { position: relative; align-items: center; gap: 2px; padding: 5px; border-radius: 16px;
+      background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05); }
+    #nav-pill { position: absolute; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 11px; z-index: 0; opacity: 0;
+      background: linear-gradient(135deg, rgba(251,191,36,0.22), rgba(16,185,129,0.16) 55%, rgba(139,92,246,0.22));
+      border: 1px solid rgba(251,191,36,0.38);
+      box-shadow: 0 0 24px rgba(251,191,36,0.20), inset 0 1px 0 rgba(255,255,255,0.14);
+      transition: transform 0.55s cubic-bezier(0.34,1.35,0.64,1), width 0.55s cubic-bezier(0.34,1.35,0.64,1), opacity 0.3s ease; }
+    .nav-link { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+      padding: 9px 13px; border-radius: 11px; font-size: 13.5px; font-weight: 600; color: #94a3b8; transition: color 0.25s ease; }
+    .nav-link:hover, .nav-link.is-active { color: #fff; }
+    .nav-link i { font-size: 13px; transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+    .nav-link:hover i { transform: translateY(-2px) scale(1.25) rotate(-8deg); }
+    .nav-link.is-active i { transform: scale(1.12); }
+
+    /* Icon buttons + tooltips */
+    .icon-btn { position: relative; width: 42px; height: 42px; border-radius: 12px; color: #cbd5e1; cursor: pointer;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+    .icon-btn:hover { transform: translateY(-2px); background: rgba(255,255,255,0.09); border-color: rgba(251,191,36,0.45); box-shadow: 0 10px 24px -10px rgba(251,191,36,0.45); }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn i { transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+    .icon-btn:hover i { transform: rotate(-12deg) scale(1.15); }
+    @media (hover: hover) {
+      [data-tip]::after { content: attr(data-tip); position: absolute; top: calc(100% + 10px); left: 50%; transform: translate(-50%, 4px);
+        padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 600; white-space: nowrap; color: #e2e8f0;
+        background: rgba(14,17,27,0.96); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 10px 24px -8px #000;
+        opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 60; }
+      [data-tip]:hover::after { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .cart-btn { position: relative; width: 44px; height: 42px; border-radius: 12px; color: #6ee7b7; cursor: pointer;
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), background 0.25s ease, box-shadow 0.25s ease; }
+    .cart-btn:hover { transform: translateY(-2px); background: rgba(16,185,129,0.22); box-shadow: 0 10px 26px -10px rgba(16,185,129,0.7); }
+    .cart-btn i { transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+    .cart-btn:hover i { transform: translateX(-2px) rotate(-10deg) scale(1.15); }
+    .cart-btn #cart-badge { position: absolute; top: -7px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800;
+      background: linear-gradient(135deg, #fbbf24, #10b981); color: #07090f; box-shadow: 0 0 0 2px #07090f, 0 0 14px rgba(251,191,36,0.6); }
+
+    /* Zenith ID button */
+    .btn-zid { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+      padding: 0 16px; height: 42px; border-radius: 12px; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer;
+      background: linear-gradient(110deg, #4f46e5, #7c3aed 40%, #c026d3 70%, #4f46e5); background-size: 260% 100%;
+      animation: zidShift 6s ease-in-out infinite alternate;
+      box-shadow: 0 10px 26px -10px rgba(124,58,237,0.8), inset 0 1px 0 rgba(255,255,255,0.25);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease; }
+    @keyframes zidShift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+    .btn-zid::after { content: ''; position: absolute; top: 0; left: 0; width: 45%; height: 100%; transform: translateX(-130%);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent); }
+    .btn-zid:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -10px rgba(192,38,211,0.85), inset 0 1px 0 rgba(255,255,255,0.3); }
+    .btn-zid:hover::after { animation: shimmerSweep 0.8s ease-in-out; }
+    .btn-zid:active { transform: scale(0.96); }
+    .btn-zid i { transition: transform 0.3s ease; }
+    .btn-zid:hover i { transform: translateX(4px); }
+
+    /* Burger */
+    .burger { flex-direction: column; gap: 5px; }
+    .burger span { display: block; width: 18px; height: 2px; border-radius: 2px; background: #e2e8f0;
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.2s ease, width 0.3s ease; }
+    .burger.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .burger.is-open span:nth-child(2) { opacity: 0; width: 0; }
+    .burger.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .burger:hover i { transform: none; }
+
+    /* Mobile menu */
+    .mobile-nav { max-height: 0; overflow: hidden; background: rgba(9,10,18,0.97); border-top: 1px solid transparent;
+      transition: max-height 0.55s cubic-bezier(0.22,1,0.36,1), border-color 0.3s ease; }
+    .mobile-nav.open { border-top-color: rgba(255,255,255,0.08); }
+    .mobile-nav .m-item { opacity: 0; transform: translateX(-20px); transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.22,1,0.36,1), background 0.2s ease; }
+    .mobile-nav.open .m-item { opacity: 1; transform: none; }
+    .m-link { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px;
+      font-size: 14px; font-weight: 600; color: #e2e8f0; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
+    .m-link:active { background: rgba(251,191,36,0.12); }
+    .m-link .m-ico { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.06); }
+
+    /* Command palette */
+    .pal-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; color: #cbd5e1; font-size: 13px;
+      transition: background 0.15s ease, transform 0.2s ease; }
+    .pal-item .pal-ico { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.06); color: #fbbf24; flex-shrink: 0; }
+    .pal-item.sel { background: linear-gradient(90deg, rgba(251,191,36,0.16), rgba(139,92,246,0.12)); color: #fff; transform: translateX(3px); }
+    .pal-kbd { padding: 2px 7px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #94a3b8; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); }
+    #palette-modal.flex > div { animation: modalSpringIn 0.28s cubic-bezier(0.22,1,0.36,1) both; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .announce-sheen, .live-dot, .site-header::before, .btn-zid { animation: none !important; }
+      .mobile-nav .m-item { transition: none !important; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .bg-slide, .glow-card, .tab-animate-in, .modal-spring-in, .reveal-item, .badge-pop, .btn-shimmer::after, .ping-bar-fill, .bg-progress-fill {
         animation: none !important;
@@ -465,23 +606,23 @@
   <div id="cursor-glow"></div>
 
   <!-- Top Promo Announcement Bar -->
-  <div id="announcement-bar" class="bg-gradient-to-r from-[#0d1323] via-[#131933] to-[#0d1323] border-b border-white/10 text-xs sm:text-sm py-2 px-4 text-center relative z-40">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2">
-      <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold border border-emerald-500/30 text-[11px]">
-        ZENITH10
-      </span>
-      <span id="announcement-text" class="text-slate-300">
-        Use code ZENITH10 for 10% OFF Instant NVMe VPS &amp; Ryzen/EPYC Minecraft Servers in India!
-      </span>
-      <button type="button" onclick="switchTab('minecraft')" class="text-cyan-400 hover:text-cyan-300 font-medium inline-flex items-center gap-1 ml-1 transition">
-        View plans <i class="fa-solid fa-arrow-right text-[11px]"></i>
-      </button>
+  <div id="announcement-bar" class="announce">
+    <div class="announce-sheen"></div>
+    <div class="max-w-[1500px] mx-auto px-10 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm relative">
+      <span class="live-dot"></span>
+      <button type="button" onclick="copyPromo('ZENITH10')" class="promo-chip" data-tip="Click to copy &amp; apply"><i class="fa-regular fa-copy"></i>ZENITH10</button>
+      <span id="announcement-text" class="text-slate-200">Use code ZENITH10 for 10% OFF Instant NVMe VPS &amp; Ryzen/EPYC Minecraft Servers in India!</span>
+      <button type="button" onclick="switchTab('minecraft')" class="announce-link">View plans <i class="fa-solid fa-arrow-right text-[11px]"></i></button>
     </div>
+    <button type="button" onclick="dismissAnnouncement()" aria-label="Dismiss announcement" class="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition flex items-center justify-center">
+      <i class="fa-solid fa-xmark text-xs"></i>
+    </button>
   </div>
 
   <!-- Main Sticky Navbar -->
-  <header class="sticky top-0 z-40 bg-[#07070d]/85 backdrop-blur-xl border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+  <header class="site-header">
+    <div id="scroll-progress"></div>
+    <div class="max-w-[1500px] mx-auto px-4 sm:px-6 header-inner flex items-center justify-between gap-3">
       <!-- Brand Logo -->
       <div onclick="switchTab('home')" class="flex items-center gap-3 cursor-pointer group shrink-0">
         <div class="logo-badge w-12 h-12 rounded-xl relative flex items-center justify-center overflow-hidden bg-[#0a0a10] border border-amber-400/35 shadow-lg shadow-amber-500/20 group-hover:scale-105 group-hover:rotate-[-3deg] transition">
@@ -498,76 +639,58 @@
         </div>
       </div>
 
-      <!-- Desktop Navigation Tabs -->
-      <nav class="hidden lg:flex items-center gap-1 bg-white/[0.03] border border-white/10 rounded-xl p-1">
-        <button type="button" data-tab="home" onclick="switchTab('home')" class="nav-tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition text-white bg-white/10">
-          Home
-        </button>
-        <button type="button" data-tab="minecraft" onclick="switchTab('minecraft')" class="nav-tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition text-slate-300 hover:text-white">
-          <i class="fa-solid fa-cubes text-emerald-400 mr-1.5"></i>Minecraft
-        </button>
-        <button type="button" data-tab="vps" onclick="switchTab('vps')" class="nav-tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition text-slate-300 hover:text-white">
-          <i class="fa-solid fa-server text-cyan-400 mr-1.5"></i>VPS Plans
-        </button>
-        <button type="button" data-tab="estimator" onclick="switchTab('estimator')" class="nav-tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition text-slate-300 hover:text-white">
-          <i class="fa-solid fa-sliders text-amber-400 mr-1.5"></i>Estimator &amp; Ping
-        </button>
-        <button type="button" data-tab="tickets" onclick="switchTab('tickets')" class="nav-tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition text-slate-300 hover:text-white">
-          My Tickets
-        </button>
-        <button type="button" data-tab="client-area" onclick="switchTab('client-area')" class="nav-tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition text-slate-300 hover:text-white">
-          Client Area
-        </button>
+      <!-- Desktop Navigation -->
+      <nav id="main-nav" class="nav-shell desk-only" aria-label="Primary">
+        <span id="nav-pill"></span>
+        <button type="button" data-tab="home" onclick="switchTab('home')" class="nav-link nav-tab-btn is-active"><i class="fa-solid fa-house text-slate-300"></i>Home</button>
+        <button type="button" data-tab="minecraft" onclick="switchTab('minecraft')" class="nav-link nav-tab-btn"><i class="fa-solid fa-cubes text-emerald-400"></i>Minecraft</button>
+        <button type="button" data-tab="vps" onclick="switchTab('vps')" class="nav-link nav-tab-btn"><i class="fa-solid fa-server text-cyan-400"></i>VPS Plans</button>
+        <button type="button" data-tab="estimator" onclick="switchTab('estimator')" class="nav-link nav-tab-btn"><i class="fa-solid fa-sliders text-amber-400"></i>Estimator</button>
+        <button type="button" data-tab="tickets" onclick="switchTab('tickets')" class="nav-link nav-tab-btn"><i class="fa-solid fa-ticket text-violet-400"></i>My Tickets</button>
+        <button type="button" data-tab="client-area" onclick="switchTab('client-area')" class="nav-link nav-tab-btn"><i class="fa-solid fa-user-gear text-emerald-300"></i>Client Area</button>
       </nav>
 
-      <!-- Right Action Controls -->
-      <div class="flex items-center gap-2 sm:gap-2.5">
-        <button type="button" onclick="cycleBgMode()" id="bg-mode-btn" title="Switch Dynamic Background Theme"
-          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-slate-300 transition">
-          <i class="fa-solid fa-image text-violet-400"></i>
-          <span id="bg-mode-label">Auto BG</span>
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openPalette()" class="icon-btn xxl-only items-center justify-center gap-2 !w-auto px-3" data-tip="Quick search">
+          <i class="fa-solid fa-magnifying-glass text-slate-300 text-sm"></i><span class="pal-kbd">Ctrl K</span>
         </button>
-
-        <button type="button" onclick="toggleCartDrawer(true)"
-          class="relative inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-semibold transition">
-          <i class="fa-solid fa-cart-shopping"></i>
-          <span class="hidden md:inline">Cart</span>
-          <span id="cart-badge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500 text-slate-950">0</span>
+        <button type="button" onclick="cycleBgMode()" id="bg-mode-btn" class="icon-btn sm-only items-center justify-center" data-tip="Switch background theme">
+          <i class="fa-solid fa-image text-violet-400 text-sm"></i><span id="bg-mode-label" class="sr-only">Auto BG</span>
         </button>
-
-        <div id="auth-header-slot">
-          <button type="button" onclick="openAuthModal('login')"
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-600/25 transition">
+        <button type="button" onclick="toggleCartDrawer(true)" class="cart-btn inline-flex items-center justify-center" aria-label="Open cart" data-tip="Your cart">
+          <i class="fa-solid fa-cart-shopping text-sm"></i>
+          <span id="cart-badge">0</span>
+        </button>
+        <div id="auth-header-slot" class="sm-only">
+          <button type="button" onclick="openAuthModal('login')" class="btn-zid group">
             <span>Zenith ID</span>
             <i class="fa-solid fa-arrow-right text-xs"></i>
           </button>
         </div>
-
-        <button type="button" onclick="openAdminGate()"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-violet-500/20 border border-white/10 hover:border-violet-500/40 text-slate-200 text-xs sm:text-sm font-semibold transition"
-          title="Open Zenith Admin Panel">
-          <i class="fa-solid fa-shield-halved text-violet-400"></i>
-          <span class="hidden sm:inline">Admin</span>
+        <button type="button" onclick="openAdminGate()" class="icon-btn sm-only items-center justify-center" data-tip="Admin panel" aria-label="Admin panel">
+          <i class="fa-solid fa-shield-halved text-violet-400 text-sm"></i>
         </button>
-
-        <button type="button" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-slate-300">
-          <i class="fa-solid fa-bars"></i>
+        <button type="button" id="burger-btn" onclick="toggleMobileMenu()" aria-label="Menu" class="icon-btn burger mob-only items-center justify-center">
+          <span></span><span></span><span></span>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Nav Drawer -->
-    <div id="mobile-nav" class="hidden lg:hidden border-t border-white/10 bg-[#090a12] px-4 py-3 space-y-1.5">
-      <button type="button" onclick="switchTab('home'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10">Home</button>
-      <button type="button" onclick="switchTab('minecraft', 'epyc-7k62'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-emerald-400 hover:bg-white/10">Minecraft Budget (EPYC 7K62)</button>
-      <button type="button" onclick="switchTab('minecraft', 'epyc-9354p'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-amber-400 hover:bg-white/10">Minecraft Premium (EPYC 9354P)</button>
-      <button type="button" onclick="switchTab('vps'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-cyan-400 hover:bg-white/10">VPS Hosting</button>
-      <button type="button" onclick="switchTab('estimator'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-amber-300 hover:bg-white/10">Estimator &amp; Live Ping</button>
-      <button type="button" onclick="switchTab('tickets'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-violet-400 hover:bg-white/10">My Tickets</button>
-      <button type="button" onclick="switchTab('client-area'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-emerald-300 hover:bg-white/10">Client Area</button>
-      <div class="pt-2 border-t border-white/10 flex items-center justify-between">
-        <span class="text-xs text-slate-400">Background Theme:</span>
-        <button type="button" onclick="cycleBgMode()" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs text-white">Switch Theme</button>
+    <!-- Mobile Nav -->
+    <div id="mobile-nav" class="mobile-nav">
+      <div class="px-4 py-4 grid gap-2 max-w-xl mx-auto">
+        <button type="button" onclick="switchTab('home'); toggleMobileMenu()" class="m-item m-link" style="transition-delay:0.000s"><span class="m-ico"><i class="fa-solid fa-house text-slate-300"></i></span><span>Home</span></button>
+        <button type="button" onclick="switchTab('minecraft', 'epyc-7k62'); toggleMobileMenu()" class="m-item m-link" style="transition-delay:0.035s"><span class="m-ico"><i class="fa-solid fa-cube text-emerald-400"></i></span><span>Minecraft Budget &middot; EPYC 7K62</span></button>
+        <button type="button" onclick="switchTab('minecraft', 'epyc-9354p'); toggleMobileMenu()" class="m-item m-link" style="transition-delay:0.070s"><span class="m-ico"><i class="fa-solid fa-crown text-amber-400"></i></span><span>Minecraft Premium &middot; EPYC 9354P</span></button>
+        <button type="button" onclick="switchTab('vps'); toggleMobileMenu()" class="m-item m-link" style="transition-delay:0.105s"><span class="m-ico"><i class="fa-solid fa-server text-cyan-400"></i></span><span>VPS Hosting</span></button>
+        <button type="button" onclick="switchTab('estimator'); toggleMobileMenu()" class="m-item m-link" style="transition-delay:0.140s"><span class="m-ico"><i class="fa-solid fa-sliders text-amber-300"></i></span><span>Estimator &amp; Live Ping</span></button>
+        <button type="button" onclick="switchTab('tickets'); toggleMobileMenu()" class="m-item m-link" style="transition-delay:0.175s"><span class="m-ico"><i class="fa-solid fa-ticket text-violet-400"></i></span><span>My Tickets</span></button>
+        <button type="button" onclick="switchTab('client-area'); toggleMobileMenu()" class="m-item m-link" style="transition-delay:0.210s"><span class="m-ico"><i class="fa-solid fa-user-gear text-emerald-300"></i></span><span>Client Area</span></button>
+        <button type="button" onclick="openAuthModal('login'); toggleMobileMenu()" class="m-item m-link" style="transition-delay:0.245s"><span class="m-ico"><i class="fa-solid fa-circle-user text-indigo-300"></i></span><span>Zenith ID &middot; Login / Sign up</span></button>
+        <button type="button" onclick="toggleMobileMenu(); openPalette()" class="m-item m-link" style="transition-delay:0.280s"><span class="m-ico"><i class="fa-solid fa-magnifying-glass text-slate-300"></i></span><span>Quick Search</span></button>
+        <button type="button" onclick="cycleBgMode()" class="m-item m-link" style="transition-delay:0.315s"><span class="m-ico"><i class="fa-solid fa-image text-violet-400"></i></span><span>Switch Background Theme</span></button>
+        <button type="button" onclick="toggleMobileMenu(); openAdminGate()" class="m-item m-link" style="transition-delay:0.350s"><span class="m-ico"><i class="fa-solid fa-shield-halved text-violet-400"></i></span><span>Admin Panel</span></button>
       </div>
     </div>
   </header>
@@ -1934,6 +2057,24 @@
     </div>
   </div>
 
+  <!-- ==================== COMMAND PALETTE (Ctrl/Cmd + K) ==================== -->
+  <div id="palette-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[70] hidden items-start justify-center p-4 pt-[12vh]" onclick="if(event.target===this)closePalette()">
+    <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-[#0c0e18]/95 shadow-2xl shadow-black">
+      <div class="flex items-center gap-3 px-4 border-b border-white/10">
+        <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+        <input id="palette-input" type="text" autocomplete="off" spellcheck="false" placeholder="Search pages & plans... (try &quot;iron&quot;, &quot;vps&quot;, &quot;ticket&quot;)"
+          oninput="renderPalette(this.value)" onkeydown="paletteKey(event)"
+          class="flex-1 bg-transparent py-4 text-sm text-white outline-none placeholder-slate-500" />
+        <span class="pal-kbd">Esc</span>
+      </div>
+      <div id="palette-list" class="max-h-[50vh] overflow-y-auto p-2"></div>
+      <div class="flex items-center justify-between px-4 py-2.5 border-t border-white/10 text-[11px] text-slate-500">
+        <span><span class="pal-kbd">&uarr;</span> <span class="pal-kbd">&darr;</span> navigate &nbsp; <span class="pal-kbd">Enter</span> select</span>
+        <span>Zenith Host</span>
+      </div>
+    </div>
+  </div>
+
   <button type="button" id="back-top" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fa-solid fa-arrow-up"></i></button>
 
   <!-- Toast Notification Container -->
@@ -2877,7 +3018,7 @@
       if (!state.currentUser) {
         slot.innerHTML = `
           <button type="button" onclick="openAuthModal('login')"
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-600/25 transition">
+            class="btn-zid group">
             <span>Zenith ID</span>
             <i class="fa-solid fa-arrow-right text-xs"></i>
           </button>
@@ -4363,6 +4504,185 @@
     }
 
     window.addEventListener('DOMContentLoaded', initExtras);
+
+    /*************************************************************************
+     * 13. V3: NAV PILL, MOBILE MENU, ANNOUNCEMENT, COMMAND PALETTE
+     *************************************************************************/
+    const __origSwitchTab = switchTab;
+    switchTab = function (tabName, subFilter = null) {
+      __origSwitchTab(tabName, subFilter);
+      syncNavActive(tabName);
+    };
+
+    function syncNavActive(tab) {
+      document.querySelectorAll('.nav-link').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.tab === tab);
+        b.classList.remove('bg-white/10');
+      });
+      positionNavPill();
+    }
+
+    function positionNavPill() {
+      const pill = document.getElementById('nav-pill');
+      const act = document.querySelector('.nav-link.is-active');
+      if (!pill) return;
+      if (!act || !act.offsetWidth) { pill.style.opacity = '0'; return; }
+      pill.style.opacity = '1';
+      pill.style.width = act.offsetWidth + 'px';
+      pill.style.transform = `translateX(${act.offsetLeft}px)`;
+    }
+
+    toggleMobileMenu = function () {
+      const menu = document.getElementById('mobile-nav');
+      const burger = document.getElementById('burger-btn');
+      if (!menu) return;
+      const open = !menu.classList.contains('open');
+      menu.classList.toggle('open', open);
+      menu.style.maxHeight = open ? menu.scrollHeight + 'px' : '0px';
+      if (burger) burger.classList.toggle('is-open', open);
+    };
+
+    function copyPromo(code) {
+      const input = document.getElementById('promo-code-input');
+      if (input) input.value = code;
+      const done = () => showToast(`Promo code ${code} copied & ready at checkout!`, 'success');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(done);
+      } else {
+        const t = document.createElement('input');
+        t.value = code; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(t);
+        done();
+      }
+    }
+
+    function dismissAnnouncement() {
+      const bar = document.getElementById('announcement-bar');
+      if (!bar) return;
+      bar.classList.add('closed');
+      const txt = (document.getElementById('announcement-text') || {}).textContent || '';
+      safeStorageSet('zenith_announce_closed_v1', txt);
+    }
+
+    /* ---------- Command palette ---------- */
+    let paletteItems = [];
+    let paletteSel = 0;
+
+    function buildPaletteItems() {
+      const pages = [
+        { icon: 'fa-house', label: 'Home', hint: 'Page', run: () => switchTab('home') },
+        { icon: 'fa-cube', label: 'Minecraft Hosting - Budget (EPYC 7K62)', hint: 'Page', run: () => switchTab('minecraft', 'epyc-7k62') },
+        { icon: 'fa-crown', label: 'Minecraft Hosting - Premium (EPYC 9354P)', hint: 'Page', run: () => switchTab('minecraft', 'epyc-9354p') },
+        { icon: 'fa-microchip', label: 'VPS - Intel Xeon Platinum', hint: 'Page', run: () => switchTab('vps', 'intel-vps') },
+        { icon: 'fa-bolt', label: 'VPS - AMD Ryzen 9 5900XT', hint: 'Page', run: () => switchTab('vps', 'ryzen-vps') },
+        { icon: 'fa-sliders', label: 'Plan Estimator & Live Ping', hint: 'Page', run: () => switchTab('estimator') },
+        { icon: 'fa-ticket', label: 'My Tickets', hint: 'Page', run: () => switchTab('tickets') },
+        { icon: 'fa-user-gear', label: 'Client Area', hint: 'Page', run: () => switchTab('client-area') },
+        { icon: 'fa-cart-shopping', label: 'Open Cart', hint: 'Action', run: () => toggleCartDrawer(true) },
+        { icon: 'fa-image', label: 'Switch Background Theme', hint: 'Action', run: () => cycleBgMode() },
+        { icon: 'fa-tag', label: 'Copy promo code ZENITH10', hint: 'Action', run: () => copyPromo('ZENITH10') }
+      ];
+      const plans = (state.plans || []).map(p => ({
+        icon: 'fa-cart-plus',
+        label: `Add ${p.name} to cart - ${(CATEGORY_META[p.category] || {}).label || p.category}`,
+        hint: `₹${(Number(p.price) || 0).toLocaleString('en-IN')}/mo`,
+        run: () => addToCart(p.id)
+      }));
+      return pages.concat(plans);
+    }
+
+    function openPalette() {
+      const modal = document.getElementById('palette-modal');
+      const input = document.getElementById('palette-input');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (input) { input.value = ''; setTimeout(() => input.focus(), 30); }
+      renderPalette('');
+    }
+
+    function closePalette() {
+      const modal = document.getElementById('palette-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderPalette(query) {
+      const q = String(query || '').trim().toLowerCase();
+      const all = buildPaletteItems();
+      paletteItems = q ? all.filter(it => (it.label + ' ' + it.hint).toLowerCase().includes(q)).slice(0, 30) : all.slice(0, 11);
+      paletteSel = 0;
+      paintPalette();
+    }
+
+    function paintPalette() {
+      const list = document.getElementById('palette-list');
+      if (!list) return;
+      if (paletteItems.length === 0) {
+        list.innerHTML = '<div class="py-10 text-center text-sm text-slate-500">No results. Try another keyword.</div>';
+        return;
+      }
+      list.innerHTML = paletteItems.map((it, i) => `
+        <button type="button" data-idx="${i}" onclick="runPaletteItem(${i})" onmousemove="hoverPaletteItem(${i})" class="pal-item ${i === paletteSel ? 'sel' : ''}">
+          <span class="pal-ico"><i class="fa-solid ${escapeHtml(it.icon)} text-xs"></i></span>
+          <span class="flex-1 truncate">${escapeHtml(it.label)}</span>
+          <span class="text-[11px] font-mono text-slate-500">${escapeHtml(it.hint)}</span>
+        </button>`).join('');
+      const sel = list.querySelector('.pal-item.sel');
+      if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
+    }
+
+    function hoverPaletteItem(i) {
+      if (i === paletteSel) return;
+      paletteSel = i;
+      document.querySelectorAll('#palette-list .pal-item').forEach((el, idx) => el.classList.toggle('sel', idx === i));
+    }
+
+    function runPaletteItem(i) {
+      const it = paletteItems[i];
+      if (!it) return;
+      closePalette();
+      it.run();
+    }
+
+    function paletteKey(e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); paletteSel = Math.min(paletteItems.length - 1, paletteSel + 1); paintPalette(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); paletteSel = Math.max(0, paletteSel - 1); paintPalette(); }
+      else if (e.key === 'Enter') { e.preventDefault(); runPaletteItem(paletteSel); }
+    }
+
+    function initHeaderV3() {
+      positionNavPill();
+      window.addEventListener('resize', positionNavPill);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(positionNavPill);
+
+      // scroll progress along bottom of the header
+      const bar = document.getElementById('scroll-progress');
+      function onProgress() {
+        const h = document.documentElement;
+        const max = Math.max(1, h.scrollHeight - h.clientHeight);
+        if (bar) bar.style.width = Math.min(100, ((window.scrollY || 0) / max) * 100) + '%';
+      }
+      window.addEventListener('scroll', onProgress, { passive: true });
+      onProgress();
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+        else if (e.key === 'Escape') { closePalette(); }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initHeaderV3);
+    window.addEventListener('load', () => {
+      positionNavPill();
+      const txt = (document.getElementById('announcement-text') || {}).textContent || '';
+      if (txt && safeStorageGet('zenith_announce_closed_v1') === txt) {
+        const bar = document.getElementById('announcement-bar');
+        if (bar) bar.classList.add('closed');
+      }
+    });
 
     /*************************************************************************
      * 11. INITIALIZATION
