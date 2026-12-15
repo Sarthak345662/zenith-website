@@ -1851,14 +1851,14 @@
 
         <div id="admin-sub-users" class="admin-subview hidden space-y-5">
           <div class="panel space-y-3">
-            <div><h3 class="font-bold text-white">Create user</h3><p class="text-xs text-slate-400 mt-0.5">Customer ya Admin account banayein. Email/password baad me Edit se badal sakte hain.</p></div>
+            <div><h3 class="font-bold text-white">Create user</h3><p class="text-xs text-slate-400 mt-0.5">Create a customer or admin account. You can change the email and password later with Edit.</p></div>
             <form onsubmit="zuCreate(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
               <input id="zu-name" type="text" required placeholder="Username / Name" class="input-pro" />
               <input id="zu-email" type="email" required placeholder="email@example.com" class="input-pro" />
               <input id="zu-pass" type="text" required minlength="6" placeholder="Password (min 6)" class="input-pro" />
               <input id="zu-discord" type="text" placeholder="Discord (optional)" class="input-pro" />
               <select id="zu-role" class="input-pro"><option value="customer">Customer</option><option value="admin">Admin</option></select>
-              <label class="flex items-center gap-2 text-slate-300"><input id="zu-ptero" type="checkbox" /> Pterodactyl panel pe bhi account banao</label>
+              <label class="flex items-center gap-2 text-slate-300"><input id="zu-ptero" type="checkbox" /> Also create an account on the Pterodactyl panel</label>
               <button type="submit" class="btn-solid justify-center md:col-span-3"><i class="fa-solid fa-user-plus"></i> Create user</button>
             </form>
           </div>
@@ -1873,24 +1873,24 @@
 
         <div id="admin-sub-ptero" class="admin-subview hidden space-y-5">
           <div class="panel space-y-4">
-            <div><h3 class="font-bold text-white">1. Panel connection</h3><p class="text-xs text-slate-400 mt-0.5">Pterodactyl Admin &rarr; Application API me key banayein (Users, Servers, Nodes, Locations, Nests: Read &amp; Write). Browser se direct call CORS me block ho sakta hai, tab neeche wala Proxy URL use karein (zenith-proxy.js).</p></div>
+            <div><h3 class="font-bold text-white">1. Panel connection</h3><p class="text-xs text-slate-400 mt-0.5">Create a key in Pterodactyl Admin &rarr; Application API (Users, Servers, Nodes, Locations, Nests: Read &amp; Write). Direct browser calls can be blocked by CORS, so use the Proxy URL below (zenith-proxy.js).</p></div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               <div><label class="block text-slate-300 font-semibold mb-1.5">Panel URL</label><input id="p-url" type="url" placeholder="https://panel.example.com" class="input-pro" /></div>
-              <div><label class="block text-slate-300 font-semibold mb-1.5">Application API key (ptla_...)</label><input id="p-key" type="password" placeholder="proxy me env me ho to khali chhodein" class="input-pro" /></div>
+              <div><label class="block text-slate-300 font-semibold mb-1.5">Application API key (ptla_...)</label><input id="p-key" type="password" placeholder="leave empty if it is set on the proxy" class="input-pro" /></div>
               <div><label class="block text-slate-300 font-semibold mb-1.5">Proxy URL (optional)</label><input id="p-proxy" type="url" placeholder="https://your-site.com" class="input-pro" /></div>
               <div><label class="block text-slate-300 font-semibold mb-1.5">Proxy token (optional)</label><input id="p-token" type="password" class="input-pro" /></div>
             </div>
             <div class="flex flex-wrap items-center gap-3"><button type="button" onclick="pteroSaveConn()" class="btn-solid"><i class="fa-solid fa-floppy-disk"></i> Save &amp; connect</button><span id="p-status" class="text-xs text-slate-400"></span></div>
           </div>
           <div class="panel space-y-4">
-            <div><h3 class="font-bold text-white">2. Server defaults</h3><p class="text-xs text-slate-400 mt-0.5">Connect hone ke baad location, node aur egg chunein.</p></div>
+            <div><h3 class="font-bold text-white">2. Server defaults</h3><p class="text-xs text-slate-400 mt-0.5">After connecting, choose a location, node and egg.</p></div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
               <select id="p-loc" class="input-pro"></select><select id="p-node" class="input-pro"></select><select id="p-egg" class="input-pro"></select>
             </div>
             <button type="button" onclick="pteroSaveDefaults()" class="btn-solid"><i class="fa-solid fa-check"></i> Save defaults</button>
           </div>
           <div class="panel space-y-4">
-            <div><h3 class="font-bold text-white">3. Create server for a customer</h3><p class="text-xs text-slate-400 mt-0.5">Customer ID (jaise ZH-1234) ya email daalein. Panel account + server ban jayega aur login details customer ke ticket me chali jayengi.</p></div>
+            <div><h3 class="font-bold text-white">3. Create server for a customer</h3><p class="text-xs text-slate-400 mt-0.5">Enter a Customer ID (e.g. ZH-1234) or email. A panel account and server are created, and the login details are sent to the customer's ticket.</p></div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
               <input id="pv-customer" type="text" placeholder="Customer ID / email" class="input-pro" />
               <select id="pv-plan" class="input-pro" onchange="pvFillPlan()"></select>
@@ -1917,12 +1917,12 @@
                 </select></div>
               <div class="md:col-span-2"><label class="block text-slate-300 font-semibold mb-1.5">Top Announcement Bar Text</label><input id="cfg-announcement" type="text" class="input-pro" /></div>
               <div class="md:col-span-2"><label class="block text-slate-300 font-semibold mb-1.5">Discord invite link (powers the Join Discord buttons)</label><input id="cfg-discord-url" type="url" placeholder="https://discord.gg/..." class="input-pro" /></div>
-              <div class="md:col-span-2"><label class="block text-slate-300 font-semibold mb-1.5">Website colour (poori site ka ek hi colour)</label>
+              <div class="md:col-span-2"><label class="block text-slate-300 font-semibold mb-1.5">Website colour (one colour for the whole site)</label>
                 <div class="flex flex-wrap items-center gap-2">
                   <input id="cfg-accent" type="color" value="#46c90e" oninput="setAccent(this.value)" class="w-12 h-10 rounded-lg bg-transparent border border-white/10 cursor-pointer" />
                   <span id="cfg-accent-presets" class="flex gap-1.5"></span>
-                  <button type="button" onclick="document.getElementById('cfg-accent').value='#46c90e';setAccent('#46c90e')" class="btn-mini">Reset green</button>
-                  <span class="text-slate-500">Save dabane par colour permanent ho jata hai.</span>
+                  <button type="button" onclick="document.getElementById('cfg-accent').value='#46c90e';setAccent('#46c90e')" class="btn-mini">Reset to green</button>
+                  <span class="text-slate-500">The colour becomes permanent when you click Save.</span>
                 </div></div>
               <div><label class="block text-slate-300 font-semibold mb-1.5">Custom Minecraft Theme Photo URL (optional)</label><input id="cfg-custom-mc-bg" type="url" placeholder="https://..." class="input-pro" /></div>
               <div><label class="block text-slate-300 font-semibold mb-1.5">Custom VPS Theme Photo URL (optional)</label><input id="cfg-custom-vps-bg" type="url" placeholder="https://..." class="input-pro" /></div>
@@ -6105,16 +6105,16 @@
       e.preventDefault();
       const name = zq('zu-name').value.trim(), email = zq('zu-email').value.trim().toLowerCase(), pass = zq('zu-pass').value.trim();
       const discord = zq('zu-discord').value.trim(), role = zq('zu-role').value;
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast('Valid email daalein.', 'error');
-      if (pass.length < 6) return showToast('Password kam se kam 6 character ka ho.', 'error');
-      if (zuEmailTaken(email, '')) return showToast('Ye email pehle se hai.', 'error');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast('Enter a valid email address.', 'error');
+      if (pass.length < 6) return showToast('Password must be at least 6 characters.', 'error');
+      if (zuEmailTaken(email, '')) return showToast('This email already exists.', 'error');
       if (role === 'admin') state.settings.admins.push({ email, name, hash: hashPass(email, pass) });
       else {
         let id; do { id = 'ZH-' + Math.floor(1000 + Math.random() * 9000); } while (state.users.some(u => u.id === id));
         state.users.push({ id, username: name, email, discord: discord || '-', passHash: hashPass(email, pass), joinedAt: new Date().toISOString().split('T')[0] });
         if (zq('zu-ptero').checked) {
-          try { await pteroEnsureUser(email, name, pass); showToast('Panel account bhi ban gaya.', 'success'); }
-          catch (err) { showToast('Panel account fail: ' + err.message, 'error'); }
+          try { await pteroEnsureUser(email, name, pass); showToast('Panel account created as well.', 'success'); }
+          catch (err) { showToast('Panel account failed: ' + err.message, 'error'); }
         }
       }
       saveState(); recordAdminAudit(`User created: ${email} (${role}).`, true);
@@ -6135,21 +6135,21 @@
         <h3 class="text-lg font-extrabold text-white">Edit user</h3>
         <input id="ze-name" class="input-pro" placeholder="Name" value="${escapeHtml(f.name)}" />
         <input id="ze-email" type="email" class="input-pro" value="${escapeHtml(email)}" />
-        <input id="ze-pass" type="text" class="input-pro" placeholder="Naya password (khali = same rahega)" />
+        <input id="ze-pass" type="text" class="input-pro" placeholder="New password (leave empty to keep the current one)" />
         <select id="ze-role" class="input-pro"><option value="customer" ${f.role === 'customer' ? 'selected' : ''}>Customer</option><option value="admin" ${f.role === 'admin' ? 'selected' : ''}>Admin</option></select>
-        <p class="text-slate-500">Email badalne par naya password dena zaroori hai (password email se bandha hota hai).</p>
+        <p class="text-slate-500">If you change the email, you must also set a new password (passwords are tied to the email).</p>
         <div class="flex gap-2 justify-end"><button class="btn-ghost" onclick="zq('zu-modal').remove()">Cancel</button><button class="btn-solid" onclick="zuSave('${k}')">Save</button></div></div>`;
       document.body.appendChild(m);
     }
     function zuSave(k) {
       const old = decodeURIComponent(k).toLowerCase(), f = zuFind(old); if (!f) return;
       const name = zq('ze-name').value.trim(), email = zq('ze-email').value.trim().toLowerCase(), pass = zq('ze-pass').value.trim(), role = zq('ze-role').value;
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast('Valid email daalein.', 'error');
-      if (zuEmailTaken(email, old)) return showToast('Ye email kisi aur ka hai.', 'error');
-      if (email !== old && pass.length < 6) return showToast('Email badalne ke liye naya password (6+) daalein.', 'error');
-      if (pass && pass.length < 6) return showToast('Password kam se kam 6 character ka ho.', 'error');
-      if (f.role === 'admin' && (role !== 'admin' || email !== old) && old === state.adminSessionUser) return showToast('Apna admin account yahan se nahi badal sakte.', 'error');
-      if (f.role === 'admin' && role !== 'admin' && state.settings.admins.length <= 1) return showToast('Kam se kam ek admin zaroori hai.', 'error');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast('Enter a valid email address.', 'error');
+      if (zuEmailTaken(email, old)) return showToast('This email belongs to another user.', 'error');
+      if (email !== old && pass.length < 6) return showToast('Enter a new password (6+ characters) to change the email.', 'error');
+      if (pass && pass.length < 6) return showToast('Password must be at least 6 characters.', 'error');
+      if (f.role === 'admin' && (role !== 'admin' || email !== old) && old === state.adminSessionUser) return showToast('You cannot change your own admin account here.', 'error');
+      if (f.role === 'admin' && role !== 'admin' && state.settings.admins.length <= 1) return showToast('At least one admin is required.', 'error');
       const hash = pass ? hashPass(email, pass) : (f.ref.hash || f.ref.passHash);
       if (f.role === 'customer') state.tickets.forEach(t => { if (t.userId === f.ref.id) { t.email = email; t.username = name; } });
       if (f.role === 'admin') state.settings.admins = state.settings.admins.filter(x => x !== f.ref);
@@ -6162,7 +6162,7 @@
     }
     function zuDelete(k) {
       const email = decodeURIComponent(k).toLowerCase(), f = zuFind(email); if (!f) return;
-      if (f.role === 'admin' && (email === state.adminSessionUser || state.settings.admins.length <= 1)) return showToast('Is admin ko delete nahi kar sakte.', 'error');
+      if (f.role === 'admin' && (email === state.adminSessionUser || state.settings.admins.length <= 1)) return showToast('This admin cannot be deleted.', 'error');
       if (!confirm(`Delete ${email}?`)) return;
       if (f.role === 'admin') state.settings.admins = state.settings.admins.filter(x => x !== f.ref);
       else state.users = state.users.filter(x => x !== f.ref);
@@ -6173,14 +6173,14 @@
     function pc() { state.settings.ptero = state.settings.ptero || {}; return state.settings.ptero; }
     async function pteroApi(path, method = 'GET', body) {
       const p = pc();
-      if (!p.url && !p.proxy) throw new Error('Panel URL set nahi hai');
+      if (!p.url && !p.proxy) throw new Error('Panel URL is not set');
       const base = p.proxy ? p.proxy.replace(/\/+$/, '') + '/ptero' : p.url.replace(/\/+$/, '');
       const h = { 'Accept': 'application/vnd.pterodactyl.v1+json', 'Content-Type': 'application/json' };
       if (p.key) h['Authorization'] = 'Bearer ' + p.key;
       if (p.proxy && p.token) h['X-Proxy-Token'] = p.token;
       let r;
       try { r = await fetch(base + '/api/application' + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined }); }
-      catch (e) { throw new Error('Panel tak request nahi pahunchi (CORS?). Proxy URL use karein.'); }
+      catch (e) { throw new Error('Could not reach the panel (CORS?). Use a Proxy URL.'); }
       const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch (e) { }
       if (!r.ok) throw new Error(j.errors && j.errors[0] ? (j.errors[0].detail || j.errors[0].code) : 'HTTP ' + r.status);
       return j;
@@ -6188,7 +6188,7 @@
     function pteroLoadInputs() {
       const p = pc();
       zq('p-url').value = p.url || ''; zq('p-key').value = p.key || ''; zq('p-proxy').value = p.proxy || ''; zq('p-token').value = p.token || '';
-      zq('pv-plan').innerHTML = '<option value="">Plan chunein (optional)</option>' + state.plans.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)} (${escapeHtml(x.ram)} / ${escapeHtml(x.cpu)})</option>`).join('');
+      zq('pv-plan').innerHTML = '<option value="">Choose a plan (optional)</option>' + state.plans.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)} (${escapeHtml(x.ram)} / ${escapeHtml(x.cpu)})</option>`).join('');
       if (p.cache) pteroFillSelects(p.cache);
       zq('p-status').textContent = p.cache ? 'Connected (saved lists loaded)' : '';
     }
@@ -6214,7 +6214,7 @@
     function pteroFillSelects(c) {
       const p = pc();
       const fill = (id, arr, sel, blank) => { zq(id).innerHTML = (blank ? `<option value="">${blank}</option>` : '') + arr.map(x => `<option value="${x.id}" ${String(x.id) === String(sel) ? 'selected' : ''}>${escapeHtml(x.n)}</option>`).join(''); };
-      fill('p-loc', c.loc, p.loc); fill('p-node', c.node, p.node, 'Auto (location se free port)'); fill('p-egg', c.egg, p.egg);
+      fill('p-loc', c.loc, p.loc); fill('p-node', c.node, p.node, 'Auto (free port from location)'); fill('p-egg', c.egg, p.egg);
     }
     function pteroSaveDefaults() {
       const p = pc(); p.loc = zq('p-loc').value; p.node = zq('p-node').value; p.egg = zq('p-egg').value;
@@ -6239,15 +6239,15 @@
       const p = pc(), btn = zq('pv-btn'); zq('pv-log').textContent = '';
       const key = zq('pv-customer').value.trim().toLowerCase();
       const user = state.users.find(u => u.id.toLowerCase() === key || u.email.toLowerCase() === key);
-      if (!user) return showToast('Customer nahi mila. Sahi ID/email daalein.', 'error');
-      if (!p.egg || !p.loc) return showToast('Pehle Server defaults save karein.', 'error');
+      if (!user) return showToast('Customer not found. Enter a valid ID or email. (Customers must be registered on this site.)', 'error');
+      if (!p.egg || !p.loc) return showToast('Save the server defaults first.', 'error');
       const name = zq('pv-name').value.trim() || 'Server ' + user.username;
       const mem = +zq('pv-ram').value || 1024, cpu = +zq('pv-cpu').value || 100, disk = +zq('pv-disk').value || 10240;
       btn.disabled = true;
       try {
         pvLog('1/4 Panel user check...');
         const pass = genPass(), pu = await pteroEnsureUser(user.email, user.username, pass);
-        pvLog(pu.existing ? '   Panel account pehle se hai.' : '   Panel account bana (id ' + pu.id + ').');
+        pvLog(pu.existing ? '   Panel account already exists.' : '   Panel account created (id ' + pu.id + ').');
         const egg = (p.cache.egg || []).find(e => String(e.id) === String(p.egg));
         pvLog('2/4 Egg details...');
         const ed = await pteroApi(`/nests/${egg.nest}/eggs/${egg.id}?include=variables`);
@@ -6257,23 +6257,23 @@
         if (p.node) {
           const al = await pteroApi(`/nodes/${p.node}/allocations?per_page=500`);
           const free = al.data.find(a => !a.attributes.assigned);
-          if (!free) throw new Error('Is node par free allocation nahi hai.');
+          if (!free) throw new Error('This node has no free allocation.');
           body.allocation = { default: free.attributes.id };
         } else body.deploy = { locations: [+p.loc], dedicated_ip: false, port_range: [] };
-        pvLog('3/4 Server create ho raha hai...');
+        pvLog('3/4 Creating server...');
         const sv = await pteroApi('/servers', 'POST', body);
         pvLog('   Server #' + sv.attributes.id + ' created.');
-        pvLog('4/4 Customer ko ticket me bhej raha hu...');
+        pvLog('4/4 Sending details to the customer ticket...');
         const now = new Date().toLocaleString([], { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
         const panelUrl = (p.url || '').replace(/\/+$/, '');
-        const text = `Aapka server create ho gaya hai!\nServer: ${name}\nPanel: ${panelUrl}\nEmail: ${user.email}\n` + (pu.existing ? 'Password: aapke purane panel account wala hi hai.' : `Password: ${pu.password}\nLogin ke baad password change kar lein.`);
+        const text = `Your server has been created!\nServer: ${name}\nPanel: ${panelUrl}\nEmail: ${user.email}\n` + (pu.existing ? 'Password: the same as your existing panel account.' : `Password: ${pu.password}\nPlease change your password after logging in.`);
         let t = state.tickets.find(x => x.id === zq('pv-ticket').value.trim()) || state.tickets.find(x => x.userId === user.id && x.status === 'Open' && hasItems(x));
         const msg = { sender: 'Admin Provisioning', role: 'admin', text, time: now };
         if (t) { t.status = 'Provisioned'; t.messages.push(msg); }
         else state.tickets.unshift({ id: 'TKT-' + Math.floor(1000 + Math.random() * 9000), userId: user.id, username: user.username, email: user.email, discord: user.discord, subject: 'Your server is ready', items: [], total: 0, status: 'Open', createdAt: now, messages: [msg] });
         state.servers.unshift({ id: 'SRV-' + sv.attributes.id, userId: user.id, planName: name, cpu: cpu + '%', ram: Math.round(mem / 1024) + 'GB', storage: Math.round(disk / 1024) + 'GB', location: 'Panel', software: ed.attributes.name, ipAddress: panelUrl, panelUser: user.email, powerState: 'ONLINE' });
         saveState(); updateAdminIndicators(); logActivity(`Panel server "${name}" created for ${user.username}.`);
-        pvLog('Done. Ticket me login details bhej di gayi.'); showToast('Server created & customer notified!', 'success');
+        pvLog('Done. Login details were sent to the ticket.'); showToast('Server created & customer notified!', 'success');
       } catch (e) { pvLog('ERROR: ' + e.message); showToast(e.message, 'error'); }
       btn.disabled = false;
     }
@@ -6286,7 +6286,7 @@
       const it = (t.items || [])[0]; const pl = it && state.plans.find(x => x.id === it.id || x.name === it.name);
       if (pl) { zq('pv-plan').value = pl.id; pvFillPlan(); }
       zq('pv-customer').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      showToast('Details bhar di gayi hain, "Create server" dabayein.', 'info');
+      showToast('Details filled in. Click "Create server".', 'info');
     };
 
   </script>
