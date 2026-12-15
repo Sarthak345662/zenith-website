@@ -3366,10 +3366,14 @@
       const myTickets = state.tickets.filter(t => t.userId === state.currentUser.id);
 
       container.innerHTML = `
-        <div class="glow-card glow-emerald p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+        <div class="glow-card glow-emerald p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
           <div>
             <div class="text-slate-400">Zenith ID</div>
             <div class="font-mono font-extrabold text-emerald-400 text-sm mt-0.5">${escapeHtml(state.currentUser.id)}</div>
+          </div>
+          <div class="min-w-0">
+            <div class="text-slate-400">Email</div>
+            <div class="font-mono text-white text-sm mt-0.5 truncate">${escapeHtml(state.currentUser.email)}</div>
           </div>
           <div>
             <div class="text-slate-400">Account Holder</div>
@@ -3410,7 +3414,9 @@
 
                     <div class="text-xs bg-black/40 border border-white/10 rounded-xl p-3 space-y-1.5 font-mono">
                       <div class="flex justify-between"><span class="text-slate-400">Endpoint:</span><span class="text-cyan-300">${escapeHtml(srv.ipAddress)}</span></div>
-                      <div class="flex justify-between"><span class="text-slate-400">Panel User:</span><span class="text-white">${escapeHtml(srv.panelUser)}</span></div>
+                      <div class="flex justify-between gap-3"><span class="text-slate-400">${srv.panelEmail ? 'Panel Email:' : 'Panel User:'}</span><span class="text-white break-all text-right">${escapeHtml(srv.panelEmail || srv.panelUser)}</span></div>
+                      ${srv.panelPassword ? `<div class="flex justify-between gap-3"><span class="text-slate-400">Panel Password:</span><span class="text-white"><span id="pw-${escapeHtml(srv.id)}" data-pw="${escapeHtml(srv.panelPassword)}">••••••••••••</span> <button type="button" onclick="togglePanelPw('${escapeHtml(srv.id)}')" class="ml-1 text-emerald-400 underline">show</button></span></div>` : ''}
+                      ${srv.panelUrl && isSafeHttpUrl(srv.panelUrl) ? `<div class="flex justify-between gap-3"><span class="text-slate-400">Panel:</span><a href="${escapeHtml(srv.panelUrl)}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline break-all text-right">${escapeHtml(srv.panelUrl)}</a></div>` : ''}
                       <div class="flex justify-between"><span class="text-slate-400">Specs:</span><span class="text-slate-200">${escapeHtml(srv.cpu)} • ${escapeHtml(srv.ram)}</span></div>
                       <div class="flex justify-between"><span class="text-slate-400">Region:</span><span class="text-slate-200">${escapeHtml(srv.location)}</span></div>
                     </div>
@@ -6271,7 +6277,7 @@
         const msg = { sender: 'Admin Provisioning', role: 'admin', text, time: now };
         if (t) { t.status = 'Provisioned'; t.messages.push(msg); }
         else state.tickets.unshift({ id: 'TKT-' + Math.floor(1000 + Math.random() * 9000), userId: user.id, username: user.username, email: user.email, discord: user.discord, subject: 'Your server is ready', items: [], total: 0, status: 'Open', createdAt: now, messages: [msg] });
-        state.servers.unshift({ id: 'SRV-' + sv.attributes.id, userId: user.id, planName: name, cpu: cpu + '%', ram: Math.round(mem / 1024) + 'GB', storage: Math.round(disk / 1024) + 'GB', location: 'Panel', software: ed.attributes.name, ipAddress: panelUrl, panelUser: user.email, powerState: 'ONLINE' });
+        state.servers.unshift({ id: 'SRV-' + sv.attributes.id, userId: user.id, planName: name, cpu: cpu + '%', ram: Math.round(mem / 1024) + 'GB', storage: Math.round(disk / 1024) + 'GB', location: 'Panel', software: ed.attributes.name, ipAddress: panelUrl, panelUser: user.email, panelEmail: user.email, panelUrl, panelPassword: pu.password || '', powerState: 'ONLINE' });
         saveState(); updateAdminIndicators(); logActivity(`Panel server "${name}" created for ${user.username}.`);
         pvLog('Done. Login details were sent to the ticket.'); showToast('Server created & customer notified!', 'success');
       } catch (e) { pvLog('ERROR: ' + e.message); showToast(e.message, 'error'); }
@@ -6289,6 +6295,14 @@
       showToast('Details filled in. Click "Create server".', 'info');
     };
 
+  
+    function togglePanelPw(id) {
+      const el = document.getElementById('pw-' + id); if (!el) return;
+      const shown = el.dataset.shown === '1';
+      el.textContent = shown ? '••••••••••••' : el.dataset.pw;
+      el.dataset.shown = shown ? '0' : '1';
+      if (el.nextElementSibling) el.nextElementSibling.textContent = shown ? 'show' : 'hide';
+    }
   </script>
 </body>
 </html>
