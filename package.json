@@ -1,0 +1,7 @@
+{
+  "name": "zenith-host",
+  "version": "1.0.0",
+  "main": "zenith-proxy.js",
+  "scripts": { "start": "node zenith-proxy.js" },
+  "engines": { "node": ">=18" }
+}
