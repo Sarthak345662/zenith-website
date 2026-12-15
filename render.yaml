@@ -12,3 +12,7 @@ services:
         sync: false
       - key: PROXY_TOKEN
         sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false

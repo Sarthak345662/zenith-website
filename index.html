@@ -6246,7 +6246,8 @@
       const key = zq('pv-customer').value.trim().toLowerCase();
       const user = state.users.find(u => u.id.toLowerCase() === key || u.email.toLowerCase() === key);
       if (!user) return showToast('Customer not found. Enter a valid ID or email. (Customers must be registered on this site.)', 'error');
-      if (!p.egg || !p.loc) return showToast('Save the server defaults first.', 'error');
+      if (zq('p-loc') && zq('p-loc').value && zq('p-egg').value) { p.loc = zq('p-loc').value; p.node = zq('p-node').value; p.egg = zq('p-egg').value; saveState(); }
+      if (!p.egg || !p.loc) return showToast('Click Save & connect first so the location and egg lists load.', 'error');
       const name = zq('pv-name').value.trim() || 'Server ' + user.username;
       const mem = +zq('pv-ram').value || 1024, cpu = +zq('pv-cpu').value || 100, disk = +zq('pv-disk').value || 10240;
       btn.disabled = true;
@@ -6303,6 +6304,127 @@
       el.dataset.shown = shown ? '0' : '1';
       if (el.nextElementSibling) el.nextElementSibling.textContent = shown ? 'show' : 'hide';
     }
+  
+    /*************************************************************************
+     * V7 ADD-ON: shared server database (users, tickets, servers, plans)
+     *************************************************************************/
+    const __v7Save = saveState;
+    let __lastGood = null, __known = { users: [], tickets: [], servers: [] }, __syncing = false, __syncT = null, __sig = '';
+    saveState = function () { __v7Save(); scheduleSync(); };
+    function scheduleSync() { clearTimeout(__syncT); __syncT = setTimeout(syncNow, 700); }
+
+    async function apiPost(path, body) {
+      const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      let j = null; try { j = await r.json(); } catch (e) { }
+      return { ok: r.ok, status: r.status, data: j };
+    }
+    function v7Creds() {
+      if (state.adminAuthenticated) { const a = getCurrentAdmin(); if (a) return { email: a.email, hash: a.hash, role: 'admin' }; }
+      if (state.currentUser && state.currentUser.passHash) return { email: String(state.currentUser.email).toLowerCase(), hash: state.currentUser.passHash, role: 'customer' };
+      return null;
+    }
+    function v7Payload(role) {
+      if (role === 'admin') return { users: state.users, tickets: state.tickets, servers: state.servers, plans: state.plans, promos: state.promos, settings: state.settings };
+      const id = state.currentUser.id;
+      return { tickets: state.tickets.filter(t => t.userId === id), servers: state.servers.filter(s => s.userId === id) };
+    }
+    function v7Apply(d, role) {
+      if (role === 'admin') {
+        state.users = arr7(d.users); state.tickets = arr7(d.tickets); state.servers = arr7(d.servers);
+        if (arr7(d.plans).length) state.plans = d.plans;
+        if (Array.isArray(d.promos)) state.promos = d.promos;
+        if (d.settings) state.settings = { ...state.settings, ...d.settings };
+        __known = { users: state.users.map(u => String(u.email).toLowerCase()), tickets: state.tickets.map(t => t.id), servers: state.servers.map(s => s.id) };
+      } else {
+        state.tickets = arr7(d.tickets); state.servers = arr7(d.servers);
+        if (d.user) { state.currentUser = d.user; const i = state.users.findIndex(u => u.email === d.user.email); if (i >= 0) state.users[i] = d.user; else state.users.push(d.user); }
+        __known = { users: [], tickets: state.tickets.map(t => t.id), servers: state.servers.map(s => s.id) };
+      }
+      __v7Save();
+      const sig = JSON.stringify([state.users, state.tickets, state.servers, state.plans, state.promos]);
+      if (sig !== __sig) { __sig = sig; v7Rerender(role); }
+    }
+    const arr7 = x => Array.isArray(x) ? x : [];
+    function v7Rerender(role) {
+      const ae = document.activeElement;
+      if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) { __sig = ''; return; }
+      try {
+        if (role === 'admin') {
+          const vis = [...document.querySelectorAll('.admin-subview')].find(e => !e.classList.contains('hidden'));
+          const sub = vis ? vis.id.replace('admin-sub-', '') : '';
+          if (['overview', 'orders', 'tickets', 'servers', 'customers', 'users'].includes(sub)) switchAdminTab(sub);
+          updateAdminIndicators();
+        } else { renderClientTickets(); renderClientArea(); updateHeaderAuthUI(); }
+      } catch (e) { }
+    }
+    async function syncNow() {
+      const c = v7Creds(); if (!c || __syncing) return;
+      __syncing = true;
+      const use = (__lastGood && __lastGood.role === c.role && __lastGood.email === c.email) ? __lastGood : c;
+      try {
+        const res = await apiPost('/api/sync', { email: use.email, hash: use.hash, known: __known, data: v7Payload(c.role) });
+        if (res.status === 401) { if (use !== c) __lastGood = null; }
+        else if (res.ok && res.data) { __lastGood = c; v7Apply(res.data, c.role); }
+      } catch (e) { } finally { __syncing = false; }
+    }
+    function v7ApplyLogin(d) {
+      if (d.role === 'admin' && d.state) {
+        const s = d.state;
+        state.users = arr7(s.users); state.tickets = arr7(s.tickets); state.servers = arr7(s.servers);
+        if (arr7(s.plans).length) state.plans = s.plans;
+        if (Array.isArray(s.promos)) state.promos = s.promos;
+        if (s.settings) state.settings = { ...state.settings, ...s.settings };
+      } else if (d.role === 'customer' && d.user) {
+        const i = state.users.findIndex(u => u.email.toLowerCase() === d.user.email.toLowerCase());
+        if (i >= 0) state.users[i] = d.user; else state.users.push(d.user);
+        state.tickets = state.tickets.filter(t => t.userId !== d.user.id).concat(arr7(d.tickets));
+        state.servers = state.servers.filter(s => s.userId !== d.user.id).concat(arr7(d.servers));
+      }
+      __v7Save();
+    }
+    const __v7Submit = submitAuthForm;
+    submitAuthForm = async function (e) {
+      e.preventDefault();
+      const email = (zq('auth-email') || {}).value ? zq('auth-email').value.trim().toLowerCase() : '';
+      const password = (zq('auth-password') || {}).value ? zq('auth-password').value.trim() : '';
+      const reg = state.authMode === 'register'; let migrate = false;
+      if (Date.now() < state.adminLockoutUntil) return __v7Submit(e);
+      try {
+        if (reg) {
+          const c = await apiPost('/api/check', { email });
+          if (c.ok && c.data && c.data.taken) { showToast('An account with this email already exists. Please log in.', 'error'); setAuthMode('login'); return; }
+        } else if (email && password) {
+          const h = hashPass(email, password), r = await apiPost('/api/login', { email, hash: h });
+          if (r.status === 401) { if (r.data && r.data.reason === 'nouser') migrate = true; else { registerFailedLogin(email); return; } }
+          else if (r.ok && r.data) v7ApplyLogin(r.data);
+        }
+      } catch (err) { }
+      __v7Submit(e);
+      if ((reg || migrate) && state.currentUser) {
+        try {
+          const r = await apiPost('/api/register', { user: state.currentUser });
+          if (r.ok && r.data && r.data.user) {
+            state.currentUser = r.data.user; const i = state.users.findIndex(u => u.email === r.data.user.email);
+            if (i >= 0) state.users[i] = r.data.user; __v7Save(); updateHeaderAuthUI();
+          }
+        } catch (err) { }
+        scheduleSync();
+      } else if (state.adminAuthenticated || state.currentUser) scheduleSync();
+    };
+    async function v7Bootstrap() {
+      try {
+        const r = await fetch('/api/bootstrap'); if (!r.ok) return; const j = await r.json();
+        if (arr7(j.plans).length) state.plans = j.plans;
+        if (Array.isArray(j.promos)) state.promos = j.promos;
+        if (j.settings) { const keep = { admins: state.settings.admins, ptero: state.settings.ptero }; state.settings = { ...state.settings, ...j.settings, ...keep }; if (state.settings.accent) setAccent(state.settings.accent); }
+        __v7Save();
+        [renderMinecraftPlans, renderVpsPlans, renderCompareTable, applyBrandingToDOM, bindDynamic].forEach(f => { try { f(); } catch (e) { } });
+      } catch (e) { }
+    }
+    v7Bootstrap().then(syncNow);
+    setInterval(syncNow, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
+
   </script>
 </body>
 </html>
