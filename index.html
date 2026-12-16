@@ -6507,7 +6507,9 @@ window.addEventListener('load',function(){try{
 .zh-dd .zh-panel{animation:zhPop .22s ease}@keyframes zhPop{from{opacity:0;transform:translate(-50%,10px) scale(.98)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .zh-dd::after{content:"";position:absolute;left:0;right:0;top:100%;height:22px}
 #zh-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
-#zh-fab{position:fixed;left:16px;bottom:16px;z-index:95;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:999px;background:rgba(10,10,10,.85);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(10px)}
+#zh-snowbtn{display:inline-flex;align-items:center;gap:.4rem;color:#fff!important;font-weight:700;font-size:.8rem;padding:.55rem .9rem;border-radius:.8rem;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);transition:.2s;margin-right:.5rem}#zh-snowbtn.on{background:#fff;color:#000!important}#zh-snowbtn.on *{color:#000!important}
+body{background:#000!important;background-image:none!important}body:not(.bg-on) .bg-slide,body:not(.bg-on) #bg-progress-bar{display:none!important}body:not(.bg-admin) #bg-mode-btn{display:none!important}
+#zh-fab-old{position:fixed;left:16px;bottom:16px;z-index:95;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:999px;background:rgba(10,10,10,.85);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(10px)}
 #zh-fab button{color:#fff;font-weight:700;font-size:.78rem;padding:.4rem .8rem;border-radius:999px;border:1px solid rgba(255,255,255,.18);transition:.2s}
 #zh-fab button:hover,#zh-fab button.on{background:#fff;color:#000}
 body.th-xmas{background-image:radial-gradient(ellipse at 50% -10%,rgba(255,60,60,.28),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(30,200,100,.18),transparent 50%),linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px)!important}
@@ -6546,21 +6548,23 @@ var ht;function bind(){$$('.zh-dd').forEach(function(d){if(d._h)return;d._h=1;
 
 /* snow */
 var cv=document.createElement('canvas');cv.id='zh-snow';document.body.appendChild(cv);
-var cx=cv.getContext('2d'),F=[],W,H,snowOn=ls('zhSnow')!=='0',raf;
+var P=[],lx=0,ly=0,cx=cv.getContext('2d'),F=[],W,H,snowOn=ls('zhSnow')!=='0',raf;
 function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
 for(var i=0;i<130;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.8+.8,s:Math.random()*1+.4,d:Math.random()*Math.PI*2});
-function snow(){cx.clearRect(0,0,W,H);if(snowOn){cx.fillStyle='rgba(255,255,255,.9)';F.forEach(function(f){f.y+=f.s;f.d+=.012;f.x+=Math.sin(f.d)*.6;if(f.y>H){f.y=-5;f.x=Math.random()*W}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()})}raf=requestAnimationFrame(snow)}snow();
+function snow(){cx.clearRect(0,0,W,H);if(snowOn){cx.fillStyle='rgba(255,255,255,.9)';F.forEach(function(f){f.y+=f.s;f.d+=.012;f.x+=Math.sin(f.d)*.6;if(f.y>H){f.y=-5;f.x=Math.random()*W}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()})}if(snowOn){cx.fillStyle='rgba(255,255,255,.95)';for(var j=P.length-1;j>=0;j--){var q=P[j];q.x+=q.vx;q.y+=q.vy;q.vy+=.03;q.l--;if(q.l<=0){P.splice(j,1);continue}cx.globalAlpha=Math.min(1,q.l/40);cx.beginPath();cx.arc(q.x,q.y,q.r,0,7);cx.fill()}cx.globalAlpha=1}raf=requestAnimationFrame(snow)}snow();
 
-/* theme + snow switcher */
-var fab=document.createElement('div');fab.id='zh-fab';
-fab.innerHTML='<button id="zs">❄ Snow</button><button data-t="">Dark</button><button data-t="th-xmas">🎄 Xmas</button><button data-t="th-aurora">Aurora</button>';
-document.body.appendChild(fab);
-function theme(t){document.body.classList.remove('th-xmas','th-aurora');if(t)document.body.classList.add(t);ls('zhTheme',t);$$('[data-t]',fab).forEach(function(b){b.classList.toggle('on',b.dataset.t===t)})}
-$('#zs').onclick=function(){snowOn=!snowOn;ls('zhSnow',snowOn?'1':'0');this.classList.toggle('on',snowOn)};
-$('#zs').classList.toggle('on',snowOn);
-$$('[data-t]',fab).forEach(function(b){b.onclick=function(){theme(b.dataset.t)}});
-theme(ls('zhTheme')===null?'th-xmas':ls('zhTheme'));
-
+/* snow toggle in header (top) */
+function mkBtn(){if($('#zh-snowbtn'))return;var host=$('.site-header .zh-ca');var bt=document.createElement('button');bt.id='zh-snowbtn';bt.type='button';bt.innerHTML='❄ Snow';bt.className=snowOn?'on':'';
+ bt.onclick=function(){snowOn=!snowOn;ls('zhSnow',snowOn?'1':'0');bt.classList.toggle('on',snowOn)};
+ if(host&&host.parentNode)host.parentNode.insertBefore(bt,host);else{var h=$('.site-header .header-inner');if(h)h.appendChild(bt)}}
+/* cursor snow: flakes burst sideways from the pointer */
+addEventListener('mousemove',function(e){if(!snowOn)return;var dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+ for(var i=0;i<2;i++)P.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*3+dx*.15,vy:Math.random()*1.2-.3+dy*.05,r:Math.random()*2.2+.6,l:60+Math.random()*40});if(P.length>260)P.splice(0,P.length-260)});
+/* background: pure black; admin-only change */
+function syncBg(){var m=(window.state&&state.settings&&state.settings.bgMode)||'black';document.body.classList.toggle('bg-on',m!=='black'&&m!=='auto-off');var ad=!!(window.state&&(state.adminAuthenticated||state.adminSessionUser));document.body.classList.toggle('bg-admin',ad)}
+var _c=window.cycleBgMode;window.cycleBgMode=function(){if(!(state.adminAuthenticated||state.adminSessionUser)){showToast('Only admin can change the background.','info');return}
+ var md=['black','auto','minecraft','vps'],cur=state.settings.bgMode||'black',nx=md[(md.indexOf(cur)+1)%md.length];state.settings.bgMode=nx;saveState();syncBg();if(nx!=='black'){bgIndex=0;try{advanceBackgroundSlide()}catch(e){}}showToast('Background: '+nx,'info')};
+setInterval(syncBg,800);
 /* plan cards: photo banner + version / OS picker */
 function deco(){$$('#minecraft-plans-grid .glow-card,#vps-plans-grid .glow-card').forEach(function(c){if(c._d)return;c._d=1;
  var mc=!!c.closest('#minecraft-plans-grid'),u=IMG[mc?'minecraft':'vps'];
@@ -6580,7 +6584,7 @@ if(typeof _a==='function')window.addToCart=function(id){var n=state.cart.length,
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
 function rv(){$$('.zh-card,.zh-b,.zh-tile,.zh-band,.zh-protect,.zh-cta').forEach(function(e){if(!e._r){e._r=1;e.classList.add('zh-rv');io.observe(e)}})}
 
-function run(){bind();deco();rv()}
+function run(){bind();deco();rv();mkBtn()}
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
 })();
 </script>
