@@ -6529,6 +6529,22 @@ body.th-xmas .glow-card:hover{border-color:#ff6b6b!important;box-shadow:0 0 30px
 .zh-logo{width:56px;height:56px;border-radius:14px;image-rendering:pixelated;border:2px solid rgba(255,255,255,.25);box-shadow:0 6px 20px rgba(0,0,0,.6)}
 .glow-card{filter:saturate(1.2)}.glow-card:hover{box-shadow:0 0 36px rgba(120,160,255,.3)}
 .zh-card-art,.zh-b-art,.zh-band-art{background-size:cover!important;text-shadow:0 2px 12px #000}
+
+#tab-minecraft>div:first-child>.space-y-2,#tab-vps>div:first-child>.space-y-2{display:none}
+.zh-pghero{display:grid;gap:2.5rem;align-items:center;padding:1rem 0 .5rem}@media(min-width:1024px){.zh-pghero{grid-template-columns:1fr 1.1fr}}
+.zh-pghero .crumb{font-size:.75rem;color:#8a8a8a;margin-bottom:1.2rem}.zh-pghero .tag{display:inline-flex;gap:.5rem;align-items:center;font-size:.72rem;font-weight:800;letter-spacing:.12em;color:#9ab;margin-bottom:1rem}
+.zh-pghero h1{font-size:clamp(2.4rem,5vw,4rem);font-weight:900;line-height:1.02;color:#fff;letter-spacing:-.02em}.zh-pghero h1 em{font-style:normal;color:#3aa0ff;text-shadow:0 0 30px rgba(58,160,255,.45)}
+.zh-pghero p{color:#a3a3a3;margin:1.2rem 0 1.6rem;max-width:30rem}
+.zh-pghero .btns{display:flex;gap:.8rem;flex-wrap:wrap}.zh-pghero .b1{background:#3aa0ff;color:#fff;font-weight:800;padding:.8rem 1.4rem;border-radius:.8rem;transition:.2s;box-shadow:0 4px 0 #1f6fc0}.zh-pghero .b1:hover{transform:translateY(-2px)}.zh-pghero .b2{border:1px solid rgba(255,255,255,.2);color:#fff;font-weight:700;padding:.8rem 1.4rem;border-radius:.8rem;background:rgba(255,255,255,.04)}
+.zh-pgimg{position:relative;height:340px;border-radius:1.4rem;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 60px rgba(58,160,255,.15);background-size:cover;background-position:center;image-rendering:pixelated;animation:zhFloat 6s ease-in-out infinite}
+.zh-pgimg .chip{position:absolute;top:14px;left:14px;font-size:.68rem;font-weight:800;letter-spacing:.1em;padding:.4rem .7rem;border-radius:.6rem;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.2);color:#fff}
+.zh-pgimg .cap{position:absolute;left:16px;right:16px;bottom:16px;padding:.8rem 1rem;border-radius:.9rem;background:rgba(8,10,16,.82);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:.8rem;display:flex;gap:.7rem;align-items:center}.zh-pgimg .cap small{display:block;color:#8a8a8a}
+.zh-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;padding:1rem 1.2rem;border:1px solid rgba(255,255,255,.1);border-radius:1rem;background:rgba(12,12,12,.7);font-size:.8rem;color:#cbd5e1}.zh-strip span:before{content:"✔";color:#3aa0ff;margin-right:.5rem}
+.zh-sect{text-align:center;padding:1.5rem 0 0}.zh-sect small{display:block;letter-spacing:.2em;font-size:.68rem;color:#737373;font-weight:800}.zh-sect h2{font-size:clamp(2rem,4vw,2.8rem);font-weight:900;color:#fff;margin:.4rem 0}.zh-sect p{color:#a3a3a3;font-size:.9rem}
+.glow-card .h-24{height:96px!important}.glow-card h3{font-family:ui-monospace,Menlo,monospace;font-size:1.5rem!important;letter-spacing:-.02em}
+.glow-card .text-2xl{font-size:2.2rem!important}
+.zh-deploy{width:100%;padding:.85rem 1rem;border-radius:.8rem;font-weight:900;font-size:.8rem!important;letter-spacing:.1em;text-transform:uppercase;color:#0b0b0b!important;transition:.2s}.zh-deploy:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.zh-promo{background-size:cover!important;background-position:center!important;image-rendering:pixelated;position:relative}.zh-promo>*{position:relative}.zh-promo h4,.zh-promo p,.zh-promo small{text-shadow:0 2px 10px #000}
 .zh-float{animation:zhFloat 4s ease-in-out infinite}@keyframes zhFloat{50%{transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#zh-snow{display:none}}
 </style>
@@ -6626,7 +6642,20 @@ if(typeof _a==='function')window.addToCart=function(id){var n=state.cart.length,
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
 function rv(){$$('.zh-card,.zh-b,.zh-tile,.zh-band,.zh-protect,.zh-cta').forEach(function(e){if(!e._r){e._r=1;e.classList.add('zh-rv');io.observe(e)}})}
 
-function run(){bind();deco();rv();mkBtn()}
+
+/* page heroes like WavyNodes */
+function heroes(){[['tab-minecraft','mc','MINECRAFT HOSTING','Build your next <em>great adventure.</em>','Your world. Your rules. Build something extraordinary with your community.','JAVA · BEDROCK · MODPACKS',['High-frequency CPU options','Published SSD allocations','Minecraft configuration options','India-based hosting'],'minecraft-plans-grid'],
+ ['tab-vps','vps','VPS HOSTING','Your <em>infrastructure.</em><br>Unrestricted.','A clean slate for your next big idea. Take control of your infrastructure.','ROOT ACCESS · LINUX · NVME',['Intel Xeon Platinum 8269CY','Virtual core allocations','NVMe SSD storage','Published memory configurations'],'vps-plans-grid']].forEach(function(h){
+ var sec=document.getElementById(h[0]);if(!sec||sec._h)return;sec._h=1;var d=document.createElement('div');
+ d.innerHTML='<div class="zh-pghero"><div><div class="crumb">Home / '+(h[1]==='mc'?'Minecraft Hosting':'VPS Hosting')+'</div><div class="tag">'+h[2]+'</div><h1>'+h[3]+'</h1><p>'+h[4]+'</p><div class="btns"><button type="button" class="b1" data-go="'+h[7]+'">Explore Plans →</button><button type="button" class="b2" data-talk="1">Let\'s talk ↗</button></div></div><div class="zh-pgimg" style="background-image:url('+(IMG[h[1]==='mc'?'minecraft':'vps']||art(h[1],'hero'+h[1]))+')"><span class="chip">'+h[5]+'</span><div class="cap">🛡<div>Built for your next chapter<small>Thoughtful hosting. Bigger possibilities.</small></div></div></div></div><div class="zh-strip">'+h[6].map(function(x){return'<span>'+x+'</span>'}).join('')+'</div><div class="zh-sect"><small>FIND YOUR STARTING POINT</small><h2>More possibility. Every plan.</h2><p>Compare published configurations or request a quote for your project.</p></div>';
+ sec.insertBefore(d,sec.firstChild);
+ $('[data-go]',d).onclick=function(){var g=document.getElementById(this.dataset.go);if(g)g.scrollIntoView({behavior:'smooth',block:'center'})};
+ $('[data-talk]',d).onclick=function(){try{switchTab('support')}catch(e){try{switchTab('tickets')}catch(x){}}}})}
+function promos(){$$('.zh-promo').forEach(function(e,i){if(e._p)return;e._p=1;e.style.backgroundImage='linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.75)),url('+art(['mc','vps','xmas','xmas'][i%4],'promo'+i)+')'})}
+function tiers(){$$('#minecraft-plans-grid .glow-card,#vps-plans-grid .glow-card').forEach(function(c){var b=$('button[onclick*="addToCart"]',c);if(!b||b._t)return;b._t=1;
+ var nm=(($('h3',c)||{}).textContent||'').toLowerCase(),m=nm.match(/dirt|stone|iron|redstone|diamond|lapis|gold|emerald|netherite|coal|copper|quartz|amethyst/),col=m?BC[m[0]][0]:'#7dd3fc';
+ b.className='zh-deploy';b.style.background=col;b.innerHTML='Deploy now ↗'})}
+function run(){bind();deco();rv();mkBtn();heroes();promos();tiers()}
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
 })();
 </script>
