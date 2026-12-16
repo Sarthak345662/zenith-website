@@ -1,16 +1,14 @@
 // Zenith Host server: serves the site, shared database API (/api/*) and Pterodactyl proxy (/ptero/*).
 // Node 18+, no dependencies.
-// ENV: PANEL_URL, PANEL_API_KEY, PROXY_TOKEN  (Pterodactyl proxy)
-//      SUPABASE_URL, SUPABASE_KEY             (optional but recommended: permanent database; use the service_role key)
+// ENV: SUPABASE_URL, SUPABASE_KEY             (optional but recommended: permanent database; use the service_role key)
 // Without Supabase the data is kept in data.json, which Render wipes on every deploy/restart.
 const http = require('http'), fs = require('fs'), path = require('path');
-const PANEL = (process.env.PANEL_URL || '').replace(/\/+$/, ''), KEY = process.env.PANEL_API_KEY || '', TOKEN = process.env.PROXY_TOKEN || '';
 const SB_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, ''), SB_KEY = process.env.SUPABASE_KEY || '';
 const PORT = process.env.PORT || 3000, FILE = path.join(__dirname, 'data.json');
 const DEFAULT_ADMINS = [{ email: 'prince@gmail.com', name: 'Prince', hash: 'f2f0e4f389575467d763679c2fea4a765e2d089134650f08495fb8bf10783d6b' }];
 const PRIVATE = ['admins', 'ptero', 'adminPassword', 'adminPin', 'adminUsername', 'adminDisplayName'];
 
-let db = { users: [], tickets: [], servers: [], plans: null, promos: null, settings: null };
+let db = { users: [], tickets: [], servers: [], invoices: [], plans: null, promos: null, settings: null };
 const sbH = () => ({ apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY });
 async function loadDb() {
   try {
@@ -68,9 +66,9 @@ const routes = {
   },
   'POST /api/login': b => {
     const e = String(b.email || '').toLowerCase(), h = String(b.hash || '');
-    if (findAdmin(e, h)) return [200, { role: 'admin', state: { users: db.users, tickets: db.tickets, servers: db.servers, plans: db.plans, promos: db.promos, settings: db.settings } }];
+    if (findAdmin(e, h)) return [200, { role: 'admin', state: { users: db.users, tickets: db.tickets, servers: db.servers, invoices: db.invoices, plans: db.plans, promos: db.promos, settings: db.settings } }];
     const u = findUser(e, h);
-    if (u) return [200, { role: 'customer', user: u, tickets: own(db.tickets, u), servers: own(db.servers, u) }];
+    if (u) return [200, { role: 'customer', user: u, tickets: own(db.tickets, u), servers: own(db.servers, u), invoices: own(arr(db.invoices), u) }];
     const known = emailTaken(e);
     return [401, { reason: known ? 'badpass' : 'nouser' }];
   },
@@ -80,19 +78,22 @@ const routes = {
       db.users = mergeList(db.users, arr(d.users), kn.users, u => String(u.email).toLowerCase());
       db.tickets = mergeList(db.tickets, arr(d.tickets), kn.tickets, t => t.id, (s, p) => mergeTicket(s, p, false));
       db.servers = mergeList(db.servers, arr(d.servers), kn.servers, s => s.id);
+      db.invoices = mergeList(arr(db.invoices), arr(d.invoices), [], i => i.id);
       if (Array.isArray(d.plans) && d.plans.length) db.plans = d.plans;
       if (Array.isArray(d.promos)) db.promos = d.promos;
       if (d.settings && typeof d.settings === 'object') { const keep = adminsList(); db.settings = { ...d.settings }; if (!Array.isArray(db.settings.admins) || !db.settings.admins.length) db.settings.admins = keep; }
       saveDb();
-      return [200, { role: 'admin', users: db.users, tickets: db.tickets, servers: db.servers, plans: db.plans, promos: db.promos, settings: db.settings }];
+      return [200, { role: 'admin', users: db.users, tickets: db.tickets, servers: db.servers, invoices: db.invoices, plans: db.plans, promos: db.promos, settings: db.settings }];
     }
     const u = findUser(e, h); if (!u) return [401, { error: 'auth' }];
     const mine = arr(d.tickets).filter(t => t.userId === u.id);
     const merged = mergeList(own(db.tickets, u), mine, kn.tickets, t => t.id, (s, p) => mergeTicket(s, p, true));
     db.tickets = db.tickets.filter(t => t.userId !== u.id).concat(merged);
     arr(d.servers).filter(s => s.userId === u.id).forEach(ps => { const s = db.servers.find(x => x.id === ps.id && x.userId === u.id); if (s && ps.powerState) s.powerState = ps.powerState; });
+    const myInv = arr(d.invoices).filter(i => i.userId === u.id);
+    db.invoices = arr(db.invoices).filter(i => i.userId !== u.id).concat(mergeList(own(arr(db.invoices), u), myInv, [], i => i.id, (s, p) => ({ ...p, status: s.status, paidAt: s.paidAt })));
     saveDb();
-    return [200, { role: 'customer', user: u, tickets: own(db.tickets, u), servers: own(db.servers, u) }];
+    return [200, { role: 'customer', user: u, tickets: own(db.tickets, u), servers: own(db.servers, u), invoices: own(db.invoices, u) }];
   }
 };
 
@@ -115,16 +116,6 @@ const server = http.createServer(async (req, res) => {
     let body = {}; try { body = raw.length ? JSON.parse(raw) : {}; } catch (e) { res.statusCode = 400; return res.end('{"error":"bad json"}'); }
     try { const [code, out] = fn(body); res.statusCode = code; return res.end(JSON.stringify(out)); }
     catch (e) { console.error(e); res.statusCode = 500; return res.end('{"error":"server"}'); }
-  }
-  if (url.startsWith('/ptero/')) {
-    if (!PANEL) { res.statusCode = 503; return res.end('{"errors":[{"detail":"PANEL_URL not set"}]}'); }
-    if (TOKEN && req.headers['x-proxy-token'] !== TOKEN) { res.statusCode = 401; return res.end('{"errors":[{"detail":"Bad proxy token"}]}'); }
-    try {
-      const r = await fetch(PANEL + req.url.slice(6), { method: req.method,
-        headers: { Authorization: 'Bearer ' + (KEY || (req.headers.authorization || '').replace(/^Bearer /, '')), Accept: 'application/vnd.pterodactyl.v1+json', 'Content-Type': 'application/json' },
-        body: ['GET', 'HEAD'].includes(req.method) ? undefined : raw });
-      res.statusCode = r.status; res.setHeader('Content-Type', 'application/json'); return res.end(await r.text());
-    } catch (e) { res.statusCode = 502; return res.end(JSON.stringify({ errors: [{ detail: e.message }] })); }
   }
   const f = ['index.html', 'zenith_host_v6.html'].map(n => path.join(__dirname, n)).find(fs.existsSync);
   if (!f) { res.statusCode = 404; return res.end('html not found'); }

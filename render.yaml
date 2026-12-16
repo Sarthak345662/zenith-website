@@ -6,12 +6,6 @@ services:
     buildCommand: npm install
     startCommand: npm start
     envVars:
-      - key: PANEL_URL
-        sync: false
-      - key: PANEL_API_KEY
-        sync: false
-      - key: PROXY_TOKEN
-        sync: false
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_KEY
