@@ -6402,7 +6402,7 @@ window.addEventListener('load',function(){try{
       } catch (e) { }
     }
     v7Bootstrap().then(syncNow);
-    setInterval(syncNow, 15000);
+    setInterval(syncNow, 5000);document.addEventListener('visibilitychange',function(){if(!document.hidden)syncNow()});
     document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
 
   
