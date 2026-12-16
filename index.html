@@ -3438,7 +3438,7 @@ window.addEventListener('load',function(){try{
                     </span>
                     <span class="text-[10px] text-slate-500">${escapeHtml(m.time)}</span>
                   </div>
-                  <p class="text-slate-200 leading-relaxed">${escapeHtml(m.text)}</p>
+                  <p class="text-slate-200 leading-relaxed">${escapeHtml(m.text)}</p>${(window.zhImg&&m.img)?zhImg(m.img):''}
                 </div>
               `).join('')}
             </div>
@@ -4251,7 +4251,7 @@ window.addEventListener('load',function(){try{
                     <span>${escapeHtml(m.sender)}</span>
                     <span class="text-[10px] text-slate-400 font-normal">${escapeHtml(m.time)}</span>
                   </div>
-                  <p class="text-slate-200">${escapeHtml(m.text)}</p>
+                  <p class="text-slate-200">${escapeHtml(m.text)}</p>${(window.zhImg&&m.img)?zhImg(m.img):''}
                 </div>
               `).join('')}
             </div>
@@ -5582,7 +5582,7 @@ window.addEventListener('load',function(){try{
                 <div class="flex justify-between font-bold mb-0.5 ${m.role === 'admin' ? 'text-violet-300' : 'text-emerald-300'}">
                   <span>${escapeHtml(m.sender)}</span><span class="text-[10px] text-slate-400 font-normal">${escapeHtml(m.time)}</span>
                 </div>
-                <p class="text-slate-200 leading-relaxed">${escapeHtml(m.text)}</p>
+                <p class="text-slate-200 leading-relaxed">${escapeHtml(m.text)}</p>${(window.zhImg&&m.img)?zhImg(m.img):''}
               </div>`).join('')}
           </div>
 
@@ -6315,7 +6315,11 @@ window.addEventListener('load',function(){try{
         if (d.settings) state.settings = { ...state.settings, ...d.settings };
         __known = { users: state.users.map(u => String(u.email).toLowerCase()), tickets: state.tickets.map(t => t.id), servers: state.servers.map(s => s.id) };
       } else {
-        state.tickets = arr7(d.tickets); state.servers = arr7(d.servers); state.invoices = arr7(d.invoices);
+        { const loc = state.tickets, srv = arr7(d.tickets), sid = new Set(srv.map(t => t.id)), kn = new Set(__known.tickets || []);
+          const mk = m => JSON.stringify([m.sender, m.text, m.time]);
+          const merged = srv.map(t => { const l = loc.find(x => x.id === t.id); if (!l) return t; const seen = new Set(arr7(t.messages).map(mk)); return { ...t, messages: arr7(t.messages).concat(arr7(l.messages).filter(m => !seen.has(mk(m)))) }; });
+          state.tickets = merged.concat(loc.filter(t => !sid.has(t.id) && !kn.has(t.id))); }
+        state.servers = arr7(d.servers); state.invoices = arr7(d.invoices);
         if (d.user) { state.currentUser = d.user; const i = state.users.findIndex(u => u.email === d.user.email); if (i >= 0) state.users[i] = d.user; else state.users.push(d.user); }
         __known = { users: [], tickets: state.tickets.map(t => t.id), servers: state.servers.map(s => s.id) };
       }
@@ -6336,15 +6340,18 @@ window.addEventListener('load',function(){try{
         } else { renderClientTickets(); renderClientArea(); renderBilling(); updateHeaderAuthUI(); }
       } catch (e) { }
     }
+    let __again = false;
     async function syncNow() {
-      const c = v7Creds(); if (!c || __syncing) return;
+      const c = v7Creds(); if (!c) return; if (__syncing) { __again = true; return; }
       __syncing = true;
       const use = (__lastGood && __lastGood.role === c.role && __lastGood.email === c.email) ? __lastGood : c;
       try {
         const res = await apiPost('/api/sync', { email: use.email, hash: use.hash, known: __known, data: v7Payload(c.role) });
-        if (res.status === 401) { if (use !== c) __lastGood = null; }
+        if (res.status === 401) { if (use !== c) __lastGood = null;
+          else if (c.role === 'customer' && state.currentUser && state.currentUser.passHash) { /* server lost this account (restart) -> re-create it, then sync again */
+            const rr = await apiPost('/api/register', { user: state.currentUser }); if (rr.ok || rr.status === 409) setTimeout(syncNow, 300); } }
         else if (res.ok && res.data) { __lastGood = c; v7Apply(res.data, c.role); }
-      } catch (e) { } finally { __syncing = false; }
+      } catch (e) { } finally { __syncing = false; if (__again) { __again = false; setTimeout(syncNow, 100); } }
     }
     function v7ApplyLogin(d) {
       if (d.role === 'admin' && d.state) {
@@ -6655,7 +6662,22 @@ function promos(){$$('.zh-promo').forEach(function(e,i){if(e._p)return;e._p=1;e.
 function tiers(){$$('#minecraft-plans-grid .glow-card,#vps-plans-grid .glow-card').forEach(function(c){var b=$('button[onclick*="addToCart"]',c);if(!b||b._t)return;b._t=1;
  var nm=(($('h3',c)||{}).textContent||'').toLowerCase(),m=nm.match(/dirt|stone|iron|redstone|diamond|lapis|gold|emerald|netherite|coal|copper|quartz|amethyst/),col=m?BC[m[0]][0]:'#7dd3fc';
  b.className='zh-deploy';b.style.background=col;b.innerHTML='Deploy now ↗'})}
-function run(){bind();deco();rv();mkBtn();heroes();promos();tiers()}
+
+/* ticket photos */
+window.zhImg=function(u){if(typeof u!=='string'||u.indexOf('data:image/')!==0)return'';return'<img src="'+u+'" alt="attachment" style="max-width:260px;max-height:200px;border-radius:12px;margin-top:8px;border:1px solid rgba(255,255,255,.18);cursor:zoom-in" onclick="zhZoom(this.src)">'};
+window.zhZoom=function(u){var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;cursor:zoom-out';d.innerHTML='<img src="'+u+'" style="max-width:94vw;max-height:94vh;border-radius:12px">';d.onclick=function(){d.remove()};document.body.appendChild(d)};
+function shrink(f,cb){if(!f||f.type.indexOf('image/')!==0){alert('Please choose an image file.');return}var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=1000,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=.72,u=c.toDataURL('image/jpeg',q);while(u.length>350000&&q>.35){q-=.1;u=c.toDataURL('image/jpeg',q)}cb(u)};im.src=r.result};r.readAsDataURL(f)}
+function attach(form,anchor,key){if(!form||form._at)return;form._at=1;var w=document.createElement('label');w.title='Attach photo';w.style.cssText='display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:.5rem .8rem;border-radius:.8rem;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:.8rem;font-weight:700;white-space:nowrap';w.innerHTML='📎 <span>Photo</span><input type="file" accept="image/*" hidden>';
+ var inp=w.querySelector('input'),lab=w.querySelector('span');inp.onchange=function(){shrink(inp.files[0],function(u){window[key]=u;form._img=u;lab.textContent='Attached ✓'})};
+ if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(w,anchor);else form.appendChild(w)}
+function attachAll(){$$('form[onsubmit*="sendTicketReply"]').forEach(function(f){attach(f,$('button[type=submit],button:not([type])',f),'__x')});
+ var n=document.getElementById('order-ticket-note');if(n&&!n._at){n._at=1;var h=document.createElement('div');h.style.marginTop='8px';n.parentNode.insertBefore(h,n.nextSibling);var w=document.createElement('label');w.style.cssText='display:inline-flex;gap:6px;cursor:pointer;padding:.45rem .8rem;border-radius:.8rem;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:.78rem;font-weight:700';w.innerHTML='📎 <span>Attach photo (optional)</span><input type="file" accept="image/*" hidden>';var i2=w.querySelector('input'),l2=w.querySelector('span');i2.onchange=function(){shrink(i2.files[0],function(u){window.__orderImg=u;l2.textContent='Photo attached ✓'})};h.appendChild(w)}
+ var gm=document.getElementById('gen-ticket-msg');if(gm&&!gm._at){gm._at=1;var h2=document.createElement('div');h2.style.margin='8px 0';gm.parentNode.insertBefore(h2,gm.nextSibling);var w2=document.createElement('label');w2.style.cssText='display:inline-flex;gap:6px;cursor:pointer;padding:.45rem .8rem;border-radius:.8rem;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:.78rem;font-weight:700';w2.innerHTML='📎 <span>Attach photo (optional)</span><input type="file" accept="image/*" hidden>';var i3=w2.querySelector('input'),l3=w2.querySelector('span');i3.onchange=function(){shrink(i3.files[0],function(u){window.__genImg=u;l3.textContent='Photo attached ✓'})};h2.appendChild(w2)}}
+var _sr=window.sendTicketReply;if(typeof _sr==='function')window.sendTicketReply=function(e,id,role){var f=e.target,img=f&&f._img,inp=f&&f.querySelector('input[type="text"]');if(img&&inp&&!inp.value.trim())inp.value='📷 Photo';var t=state.tickets.find(function(x){return x.id===id}),n=t?t.messages.length:0;_sr.apply(this,arguments);
+ if(img&&t&&t.messages.length>n){t.messages[t.messages.length-1].img=img;f._img=null;saveState();try{role==='admin'?renderAdminTickets():renderClientTickets()}catch(x){}}};
+var _fo=window.finalizeOrderTicketCreation;if(typeof _fo==='function')window.finalizeOrderTicketCreation=function(){var n=state.tickets.length,img=window.__orderImg;_fo.apply(this,arguments);if(img&&state.tickets.length>n){state.tickets[0].messages[0].img=img;window.__orderImg=null;saveState()}};
+var _gt=window.submitGeneralTicket;if(typeof _gt==='function')window.submitGeneralTicket=function(e){var n=state.tickets.length,img=window.__genImg;_gt.apply(this,arguments);if(img&&state.tickets.length>n){state.tickets[0].messages[0].img=img;window.__genImg=null;saveState()}};
+function run(){bind();deco();rv();mkBtn();heroes();promos();tiers();attachAll()}
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
 })();
 </script>
