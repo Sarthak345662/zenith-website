@@ -13,18 +13,34 @@ let db = { users: [], tickets: [], servers: [], invoices: [], plans: null, promo
 const sbH = () => ({ apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY });
 async function loadDb() {
   try {
-    if (SB_URL) { const r = await fetch(SB_URL + '/rest/v1/kv?key=eq.db&select=value', { headers: sbH() }); const j = await r.json(); if (Array.isArray(j) && j[0]) db = { ...db, ...j[0].value }; else if (!Array.isArray(j)) console.error('Supabase load error', JSON.stringify(j)); }
+    if (SB_URL) { const r = await fetch(SB_URL + '/rest/v1/kv?key=eq.db&select=value', { headers: sbH() }); const j = await r.json(); if (Array.isArray(j)) { loadOk = true; if (j[0]) db = { ...db, ...j[0].value }; } else console.error('Supabase load error', JSON.stringify(j)); }
     else if (fs.existsSync(FILE)) db = { ...db, ...JSON.parse(fs.readFileSync(FILE, 'utf8')) };
   } catch (e) { console.error('load failed:', e.message); }
 }
-let saveT = null;
+let loadOk = !SB_URL, saveT = null, retryT = null;
+const arr0 = x => Array.isArray(x) ? x : [];
+function adopt(v) { // merge remote data into memory without losing users registered meanwhile
+  for (const k of ['users', 'tickets', 'servers', 'invoices']) {
+    const key = k === 'users' ? x => String(x.email).toLowerCase() : x => x.id, loc = arr0(db[k]), seen = new Set(loc.map(key));
+    db[k] = loc.concat(arr0(v[k]).filter(x => !seen.has(key(x))));
+  }
+  for (const k of ['plans', 'promos', 'settings']) if (db[k] == null && v[k] != null) db[k] = v[k];
+}
 function saveDb() {
   clearTimeout(saveT);
   saveT = setTimeout(async () => {
+    try { fs.writeFileSync(FILE, JSON.stringify(db)); } catch (e) {}
+    if (!SB_URL) return;
     try {
-      if (SB_URL) { const r = await fetch(SB_URL + '/rest/v1/kv', { method: 'POST', headers: { ...sbH(), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify([{ key: 'db', value: db }]) }); if (!r.ok) console.error('Supabase save error', await r.text()); }
-      else fs.writeFileSync(FILE, JSON.stringify(db));
-    } catch (e) { console.error('save failed:', e.message); }
+      if (!loadOk) { // never overwrite the remote DB before we managed to read it once
+        const r = await fetch(SB_URL + '/rest/v1/kv?key=eq.db&select=value', { headers: sbH() }), j = await r.json();
+        if (!Array.isArray(j)) throw new Error('load: ' + JSON.stringify(j));
+        loadOk = true; if (j[0]) adopt(j[0].value);
+      }
+      const r = await fetch(SB_URL + '/rest/v1/kv', { method: 'POST', headers: { ...sbH(), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify([{ key: 'db', value: db }]) });
+      if (!r.ok) throw new Error(await r.text());
+      clearTimeout(retryT);
+    } catch (e) { console.error('Supabase save error (will retry in 10s, data is kept in memory):', e.message); clearTimeout(retryT); retryT = setTimeout(saveDb, 10000); }
   }, 400);
 }
 
@@ -55,6 +71,7 @@ const hits = new Map();
 function limited(ip) { const now = Date.now(), a = (hits.get(ip) || []).filter(t => now - t < 300000); a.push(now); hits.set(ip, a); return a.length > 40; }
 
 const routes = {
+  'GET /api/health': () => [200, { users: db.users.length, supabase: SB_URL ? (loadOk ? 'connected' : 'NOT CONNECTED - check SUPABASE_KEY (use secret/service_role key)') : 'off' }],
   'GET /api/bootstrap': () => [200, { plans: db.plans, promos: db.promos, settings: pubSettings() }],
   'POST /api/check': b => [200, { taken: emailTaken(String(b.email || '').toLowerCase()) }],
   'POST /api/register': b => {
