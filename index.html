@@ -6499,5 +6499,90 @@ window.addEventListener('load',function(){try{
     }
 
   </script>
+<!-- ZENITH XMAS ADDON -->
+<style id="zh-xmas-css">
+.site-header,.site-header a,.site-header button:not(.zh-ca),.site-header span,.site-header i:not(.zh-ca i),.site-header div{color:#fff!important}
+.site-header .zh-ca,.site-header .zh-ca *{color:#050505!important}
+.site-header [class*="text-slate"],.site-header [class*="text-gray"],.site-header [class*="text-amber"],.site-header [class*="text-cyan"],.site-header [class*="text-blue"]{color:#fff!important}
+.zh-dd .zh-panel{animation:zhPop .22s ease}@keyframes zhPop{from{opacity:0;transform:translate(-50%,10px) scale(.98)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.zh-dd::after{content:"";position:absolute;left:0;right:0;top:100%;height:22px}
+#zh-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+#zh-fab{position:fixed;left:16px;bottom:16px;z-index:95;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:999px;background:rgba(10,10,10,.85);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(10px)}
+#zh-fab button{color:#fff;font-weight:700;font-size:.78rem;padding:.4rem .8rem;border-radius:999px;border:1px solid rgba(255,255,255,.18);transition:.2s}
+#zh-fab button:hover,#zh-fab button.on{background:#fff;color:#000}
+body.th-xmas{background-image:radial-gradient(ellipse at 50% -10%,rgba(255,60,60,.28),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(30,200,100,.18),transparent 50%),linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px)!important}
+body.th-aurora{background-image:radial-gradient(ellipse at 20% 0%,rgba(80,120,255,.35),transparent 55%),radial-gradient(ellipse at 80% 10%,rgba(0,255,200,.22),transparent 50%),linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px)!important}
+body.th-xmas .zh-btn{background:linear-gradient(135deg,#ff4d4d,#ffd0d0)}
+body.th-xmas .glow-card:hover{border-color:#ff6b6b!important;box-shadow:0 0 30px rgba(255,80,80,.25)}
+.zh-hero-bg{animation:zhPulse 7s ease-in-out infinite}@keyframes zhPulse{50%{opacity:.5;transform:scale(1.05)}}
+.zh-globe{animation:zhSpin 90s linear infinite}@keyframes zhSpin{to{background-position:400px 0,0 0,0 0}}
+.zh-hero h1,.zh-hero h2{background:linear-gradient(90deg,#fff,#cfd8ff,#fff);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:zhShine 6s linear infinite}@keyframes zhShine{to{background-position:200% center}}
+.zh-rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}.zh-rv.in{opacity:1;transform:none}
+.zh-card,.glow-card,.zh-b,.zh-tile{transition:transform .3s,box-shadow .3s,border-color .3s}
+.zh-card:hover,.glow-card:hover,.zh-b:hover,.zh-tile:hover{transform:translateY(-6px) scale(1.012)}
+.zh-banner{height:120px;margin:-1px -1px 12px;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;background-size:cover;background-position:center;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:10px 14px;font-size:2.2rem}
+.zh-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.85))}
+.zh-banner>*{position:relative;z-index:1}
+.zh-opt{margin:10px 0 0;display:flex;gap:6px;align-items:center;font-size:.75rem;color:#cbd5e1}
+.zh-opt select{flex:1;background:#0a0a0a;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:.6rem;padding:.35rem .5rem;font-size:.78rem}
+.zh-float{animation:zhFloat 4s ease-in-out infinite}@keyframes zhFloat{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#zh-snow{display:none}}
+</style>
+<script id="zh-xmas-js">
+(function(){
+/* Paste your own photo URLs here (plan card banners) */
+var IMG={minecraft:'',vps:'',rdp:'',bot:''};
+var MCV=['Latest','1.21.4','1.20.4','1.19.4','1.16.5','1.8.9','Bedrock (latest)'];
+var OSV=['Ubuntu 24.04','Ubuntu 22.04','Debian 12','CentOS Stream 9','Windows Server 2022'];
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+
+/* hover menus: open directly, no click */
+var ht;function bind(){$$('.zh-dd').forEach(function(d){if(d._h)return;d._h=1;
+ d.addEventListener('mouseenter',function(){clearTimeout(ht);$$('.zh-dd.open').forEach(function(x){if(x!==d)x.classList.remove('open')});d.classList.add('open');var h=$('header'),p=$('.zh-panel',d);if(p&&h)p.style.top=(h.getBoundingClientRect().bottom+6)+'px'});
+ d.addEventListener('mouseleave',function(){ht=setTimeout(function(){d.classList.remove('open')},180)});
+ var p=$('.zh-panel',d);if(p){p.addEventListener('mouseenter',function(){clearTimeout(ht)})}
+ var b=$('.zh-dd-btn',d);if(b)b.onclick=null})}
+
+/* snow */
+var cv=document.createElement('canvas');cv.id='zh-snow';document.body.appendChild(cv);
+var cx=cv.getContext('2d'),F=[],W,H,snowOn=ls('zhSnow')!=='0',raf;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
+for(var i=0;i<130;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.8+.8,s:Math.random()*1+.4,d:Math.random()*Math.PI*2});
+function snow(){cx.clearRect(0,0,W,H);if(snowOn){cx.fillStyle='rgba(255,255,255,.9)';F.forEach(function(f){f.y+=f.s;f.d+=.012;f.x+=Math.sin(f.d)*.6;if(f.y>H){f.y=-5;f.x=Math.random()*W}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()})}raf=requestAnimationFrame(snow)}snow();
+
+/* theme + snow switcher */
+var fab=document.createElement('div');fab.id='zh-fab';
+fab.innerHTML='<button id="zs">❄ Snow</button><button data-t="">Dark</button><button data-t="th-xmas">🎄 Xmas</button><button data-t="th-aurora">Aurora</button>';
+document.body.appendChild(fab);
+function theme(t){document.body.classList.remove('th-xmas','th-aurora');if(t)document.body.classList.add(t);ls('zhTheme',t);$$('[data-t]',fab).forEach(function(b){b.classList.toggle('on',b.dataset.t===t)})}
+$('#zs').onclick=function(){snowOn=!snowOn;ls('zhSnow',snowOn?'1':'0');this.classList.toggle('on',snowOn)};
+$('#zs').classList.toggle('on',snowOn);
+$$('[data-t]',fab).forEach(function(b){b.onclick=function(){theme(b.dataset.t)}});
+theme(ls('zhTheme')===null?'th-xmas':ls('zhTheme'));
+
+/* plan cards: photo banner + version / OS picker */
+function deco(){$$('#minecraft-plans-grid .glow-card,#vps-plans-grid .glow-card').forEach(function(c){if(c._d)return;c._d=1;
+ var mc=!!c.closest('#minecraft-plans-grid'),u=IMG[mc?'minecraft':'vps'];
+ var b=document.createElement('div');b.className='zh-banner';
+ b.style.backgroundImage=u?'url('+u+')':(mc?'linear-gradient(135deg,#1f6b2a,#6b4a1f 60%,#0a3a1a)':'linear-gradient(135deg,#1b2a6b,#0a0a2a 60%,#3a1b6b)');
+ b.innerHTML='<span class="zh-float">'+(mc?'⛏️':'🖥️')+'</span>';c.insertBefore(b,c.firstChild);
+ var o=document.createElement('div');o.className='zh-opt';
+ o.innerHTML=(mc?'Version':'OS')+'<select>'+(mc?MCV:OSV).map(function(v){return'<option>'+v+'</option>'}).join('')+'</select>';
+ var btn=$('button[onclick*="addToCart"]',c);if(btn&&btn.parentNode)btn.parentNode.insertBefore(o,btn);else c.appendChild(o)})}
+
+var _a=window.addToCart;
+if(typeof _a==='function')window.addToCart=function(id){var n=state.cart.length,ex=state.cart.find(function(i){return i.planId===id});_a.apply(this,arguments);
+ try{var it=state.cart.find(function(i){return i.planId===id});if(!it)return;var btn=document.activeElement,card=btn&&btn.closest?btn.closest('.glow-card'):null,sel=card&&$('.zh-opt select',card);
+ if(sel){it.version=sel.value;if(!it._v){it._v=1;it.name=it.name+' ('+sel.value+')'}renderCart()}}catch(e){}};
+
+/* scroll reveal */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+function rv(){$$('.zh-card,.zh-b,.zh-tile,.zh-band,.zh-protect,.zh-cta').forEach(function(e){if(!e._r){e._r=1;e.classList.add('zh-rv');io.observe(e)}})}
+
+function run(){bind();deco();rv()}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
+})();
+</script>
 </body>
 </html>

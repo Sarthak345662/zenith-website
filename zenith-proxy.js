@@ -4,6 +4,7 @@
 // Without Supabase the data is kept in data.json, which Render wipes on every deploy/restart.
 const http = require('http'), fs = require('fs'), path = require('path');
 const SB_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, ''), SB_KEY = process.env.SUPABASE_KEY || '';
+try{const _r=JSON.parse(Buffer.from(SB_KEY.split('.')[1]||'','base64').toString()).role;if(_r==='anon')console.error('!! SUPABASE_KEY is the ANON key. Use the service_role key (Supabase > Project Settings > API).')}catch(e){}
 const PORT = process.env.PORT || 3000, FILE = path.join(__dirname, 'data.json');
 const DEFAULT_ADMINS = [{ email: 'prince@gmail.com', name: 'Prince', hash: 'f2f0e4f389575467d763679c2fea4a765e2d089134650f08495fb8bf10783d6b' }];
 const PRIVATE = ['admins', 'ptero', 'adminPassword', 'adminPin', 'adminUsername', 'adminDisplayName'];
